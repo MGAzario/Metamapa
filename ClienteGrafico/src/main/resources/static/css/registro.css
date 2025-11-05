@@ -1,0 +1,37 @@
+/* Regla general para todo lo clickeable */
+a, button {
+    display: inline-flex;              /* centra el contenido */
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 48px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+}
+
+/* Botón principal de Bootstrap (ya es grande, pero aseguramos) */
+.btn {
+    min-height: 48px;  /* asegura altura */
+    font-size: 1rem;   /* texto accesible */
+}
+
+/* Links del footer y enlaces pequeños */
+footer a, .card a {
+    padding: 12px 8px; /* agranda zona clickeable sin romper el diseño */
+    min-height: 48px;
+    line-height: 1.2;
+}
+
+/* Íconos si los usas como botones o links */
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 12px;
+    border: none;
+    background: transparent;
+}

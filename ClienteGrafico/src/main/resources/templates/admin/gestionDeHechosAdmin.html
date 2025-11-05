@@ -1,0 +1,213 @@
+<html th:replace="~{layout/base :: html}">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/gestionDeHechosAdmin.css}" rel="stylesheet">
+</th:block>
+
+<main th:fragment="contenido" class="container flex-grow-1 pt-4 px-3 px-sm-0">
+  <section class="text-center mb-5">
+    <h1 class="text-primary">Gestión de Hechos</h1>
+  </section>
+
+  <!-- Botones de navegación rápida -->
+  <div class="mb-4 text-center d-flex flex-column flex-sm-row justify-content-center gap-2">
+    <a th:href="@{/admin/actualizar}" class="btn btn-primary">
+      <i class="fas fa-list-check me-1"></i> Ver Hechos
+    </a>
+    <a href="#importar" class="btn btn-secondary">
+      <i class="fas fa-file-import me-1"></i> Importar CSV
+    </a>
+  </div>
+
+  <!-- Card de Hechos -->
+  <div id="hechos" class="card shadow mb-5" style="max-width: 800px; margin: auto;">
+    <div class="card-header bg-primary text-white">
+      <h2 class="h6 m-0">Hechos pendientes de revisión</h2>
+    </div>
+    <div class="card-body p-0">
+      <ul class="list-group list-group-flush">
+
+          <ul class="list-group list-group-flush">
+              <!-- Lista de hechos (modificada para pasar data-attributes) -->
+              <li class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center clickable"
+                  th:each="hecho : ${hechosPendientes}">
+
+                  <div class="hecho-item mb-2 mb-md-0 flex-grow-1" style="cursor: pointer;"
+                       th:title="'Abrir hecho: ' + ${hecho.titulo}"
+                       data-bs-toggle="modal"
+                       data-bs-target="#modalVerHecho"
+                       th:data-titulo="${hecho.titulo}"
+                       th:data-descripcion="${hecho.descripcion}"
+                       th:data-categoria="${hecho.categoria}"
+                       th:data-fechadelhecho="${hecho.fechaDelHecho}"
+                       th:data-fechacreacion="${hecho.fechaCreacion}"
+                      >
+
+                      <strong th:text="${hecho.titulo}">Título del hecho</strong>
+                      <p class="mb-1 text-muted small">
+                          <!--<span th:text="${hecho.esAnonimo} ? 'Contribuyente anónimo' : 'Publicado por ' + ${hecho.descripcion}"></span>
+                          <span th:text="${#dates.format(hecho.fechaCreacion, 'dd/MM/yyyy')}"></span>-->
+                      </p>
+                  </div>
+
+                  <button class="btn btn-success btn-sm mb-1 mb-md-0 me-1 btn-aprobar"
+                          th:data-id="${hecho.id}">
+                      <i class="fas fa-check me-1"></i> Aprobar
+                  </button>
+
+                  <button class="btn btn-modificaciones btn-sm mb-1 mb-md-0 me-1"
+                          data-bs-toggle="modal" data-bs-target="#modalAceptar"
+                          th:data-id="${hecho.id}">
+                      <i class="fas fa-edit"></i> Aceptar con Modificaciones
+                  </button>
+
+                  <button class="btn btn-danger btn-sm mb-1 mb-md-0 btn-rechazar"
+                          th:data-id="${hecho.id}">
+                      <i class="fas fa-times"></i> Rechazar
+                  </button>
+
+              </li>
+
+              <!-- Modal para ver el hecho -->
+              <div class="modal fade" id="modalVerHecho" tabindex="-1" aria-labelledby="modalVerHechoLabel" aria-hidden="true">
+                  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                      <div class="modal-content">
+                          <div class="modal-header">
+                              <h5 class="modal-title" id="modalVerHechoLabel">Hecho</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                          </div>
+                          <div class="modal-body">
+                              <p><strong>Título:</strong> <span id="modalTitulo"></span></p>
+                              <p><strong>Descripción:</strong></p>
+                              <p id="modalDescripcion"></p>
+                              <p><strong>Categoría:</strong> <span id="modalCategoria"></span></p>
+                              <p><strong>Fecha del hecho:</strong> <span id="modalFechaDelHecho"></span></p>
+                              <p><strong>Fecha de creación:</strong> <span id="modalFechaCreacion"></span></p>
+                          </div>
+                          <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </ul>
+
+
+      </ul>
+    </div>
+  </div>
+
+    <div id="importar" class="card shadow" style="max-width: 800px; margin: auto;">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h6 m-0">Importar Hechos desde CSV</h2>
+        </div>
+        <div class="card-body">
+            <form id="formImportar" th:action="@{/admin/importar}" method="post"
+                  enctype="multipart/form-data" onsubmit="mostrarLoader(event)">
+                <div class="mb-3">
+                    <label for="archivoCSV" class="form-label">Seleccionar archivo CSV</label>
+                    <input class="form-control" type="file" name="archivoCSV" id="archivoCSV" accept=".csv" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-file-import me-2"></i> Importar
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Modal animado -->
+    <div class="modal fade" id="loaderModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div>
+                    <i class="fas fa-cloud-upload-alt fa-3x mb-3 animate__animated animate__bounce animate__infinite"></i>
+                </div>
+                <div>Subiendo Hechos...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje después de subir -->
+    <div th:if="${message}" class="alert alert-info mt-3 text-center" th:text="${message}"></div>
+
+
+</main>
+
+
+<!-- Modal -->
+<div class="modal fade" id="modalAceptar" tabindex="-1" aria-labelledby="modalAceptarLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalAceptarLabel">Aceptar con modificaciones</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="modificaciones" class="form-label">Modificaciones sugeridas</label>
+            <textarea class="form-control" id="modificaciones" rows="3" placeholder="Escribe las modificaciones aquí..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<th:block th:fragment="extraJs">
+    <script th:inline="javascript">
+
+        <!-- Script para llenar el modal -->
+            document.addEventListener("DOMContentLoaded", function () {
+                const modalVerHecho = document.getElementById('modalVerHecho');
+                modalVerHecho.addEventListener('show.bs.modal', function (event) {
+                    const trigger = event.relatedTarget;
+                    document.getElementById('modalTitulo').textContent = trigger.getAttribute('data-titulo');
+                    document.getElementById('modalDescripcion').textContent = trigger.getAttribute('data-descripcion');
+                    document.getElementById('modalCategoria').textContent = trigger.getAttribute('data-categoria');
+                    document.getElementById('modalFechaDelHecho').textContent = trigger.getAttribute('data-fechadelhecho');
+                    document.getElementById('modalFechaCreacion').textContent = trigger.getAttribute('data-fechacreacion');
+                });
+
+                // --- Función para enviar el POST ---
+                function enviarEstado(id, estado) {
+                    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+                    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+                    fetch(`/admin/hecho/${id}/${estado}`, {
+                        method: "POST",
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken   // agregado para CSRF
+                        },
+                        credentials: 'include'  // importante para enviar la cookie de sesión
+                    }
+                    ).then(response =>{
+                            location.reload(); // refresca la página al aprobar o rechaza
+                    }).catch(err => console.error("Error:", err));
+                }
+
+                // --- Botón Aprobar ---
+                document.querySelectorAll('.btn-aprobar').forEach(boton => {
+                    boton.addEventListener('click', () => {
+                        const id = boton.getAttribute('data-id');
+                        enviarEstado(id, "ACEPTADO");
+                    });
+                });
+
+                // --- Botón Rechazar ---
+                document.querySelectorAll('.btn-rechazar').forEach(boton => {
+                    boton.addEventListener('click', () => {
+                        const id = boton.getAttribute('data-id');
+                        enviarEstado(id, "RECHAZADO");
+                    });
+                });
+            });
+    </script>
+</th:block>
+
+
+</html>

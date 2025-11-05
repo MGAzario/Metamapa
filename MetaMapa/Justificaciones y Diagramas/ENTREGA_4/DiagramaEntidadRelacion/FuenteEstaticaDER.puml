@@ -1,0 +1,34 @@
+@startuml
+ entity "fuente" as fuente{
+    * id INTEGER(11) <<PK>>
+ }
+ entity "hecho" as hecho {
+     * id INTEGER(11) <<PK>>
+     --
+     * titulo VARCHAR(100) NOT NULL
+     * descripcion VARCHAR(1000) NOT NULL
+     * latitud DOUBLE
+     * longitud DOUBLE
+     * fechaDelHecho DATE
+     * fechaCreacion DATE
+ }
+
+
+ entity "categoria" as categoria {
+     * id INTEGER(11) <<PK>>
+     --
+     * nombre VARCHAR(100) NOT NULL
+ }
+
+ entity "hecho_x_fuente" as hecho_x_fuente{
+    * id_fuente INTEGER(11) <<PK,FK>>
+    * id_hecho INTEGER(11) <<PK,FK>>
+ }
+
+ ''-------------------- RELACIONES -------------------''
+
+ hecho }o-right-|| categoria
+ fuente ||--o{ hecho_x_fuente
+ hecho ||-up-o{ hecho_x_fuente
+
+ @enduml

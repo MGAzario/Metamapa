@@ -1,0 +1,41 @@
+<html th:replace="~{layout/base :: html}">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/info.css}" rel="stylesheet">
+</th:block>
+<main th:fragment="contenido">
+
+    <section id="legal-privacy">
+        <h2 id="legal-title">Información Legal y de Privacidad</h2>
+        <div>
+            <h3>Aviso Legal</h3>
+            <p>
+                MetaMapa recopila y organiza hechos y colecciones sobre fenómenos como incendios forestales con fines informativos y educativos.
+                La plataforma no garantiza la exactitud absoluta de los datos publicados, ni reemplaza la información oficial de organismos competentes.
+                El uso de la información es responsabilidad exclusiva del usuario.
+            </p>
+
+            <h3>Política de Privacidad</h3>
+            <p>
+                Los datos personales ingresados en MetaMapa (como correo electrónico y nombre de usuario) se utilizan únicamente para la autenticación y gestión de contribuciones.
+                No compartimos esta información con terceros, salvo requerimiento legal.
+                El usuario puede solicitar la eliminación de su cuenta y datos personales en cualquier momento.
+            </p>
+
+            <h3>Uso de Contenidos</h3>
+            <p>
+                El material publicado en MetaMapa puede ser consultado libremente con fines de concientización, investigación o educación.
+                No está permitido el uso indebido, fraudulento o que vulnere derechos de terceros.
+            </p>
+
+            <h3>Contacto</h3>
+            <p>
+                Para consultas sobre privacidad o uso de datos, puede contactarnos a través de:
+                <a href="mailto:privacidad@metamapa.com">privacidad@metamapa.com</a>
+            </p>
+        </div>
+    </section>
+
+
+</main>
+<th:block th:fragment="extraJs"></th:block>
+</html>

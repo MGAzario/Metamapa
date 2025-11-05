@@ -1,0 +1,61 @@
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* cuerpo ocupa toda la altura de la pantalla */
+}
+
+main {
+    flex: 1; /* hace que main crezca y empuje el footer hacia abajo */
+}
+
+#legal-title {
+    text-align: center;
+    margin-top: 40px;   /* espacio desde el header */
+    margin-bottom: 60px; /* espacio hacia el contenido */
+}
+
+#legal-title h2 {
+    font-size: 40px;
+    color: #2b2d42;
+}
+
+#legal-privacy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#legal-privacy > div {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+#legal-privacy h3 {
+    font-size: 24px;
+    color: #2b2d42;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #0d6efd;
+    padding-bottom: 5px;
+}
+
+#legal-privacy p {
+    font-size: 16px;
+    color: #444;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+#legal-privacy a {
+    color: #0d6efd;
+    text-decoration: none;
+}
+
+#legal-privacy a:hover {
+    text-decoration: underline;
+}

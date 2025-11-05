@@ -1,0 +1,81 @@
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: sans-serif;
+}
+
+.toggle-label {
+    font-weight: 500;
+    color: #333;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 180px;
+    height: 40px;
+}
+
+.switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    background-color: #e4e4e4;
+    border-radius: 25px;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+.switch .option-left,
+.switch .option-right {
+    flex: 1;
+    text-align: center;
+    z-index: 2;
+    transition: color 0.3s;
+}
+
+.switch .slider {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 86px;
+    height: 34px;
+    background-color: #007bff;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    z-index: 1;
+}
+
+input[type="checkbox"] {
+    display: none;
+}
+
+/* Efecto cuando está activado (modo curado) */
+input[type="checkbox"]:checked + .switch .slider {
+    left: calc(100% - 89px);
+    background-color: #28a745;
+}
+
+input[type="checkbox"]:checked + .switch .option-left {
+    color: #555;
+}
+
+input[type="checkbox"]:checked + .switch .option-right {
+    color: white;
+}
+
+input[type="checkbox"]:not(:checked) + .switch .option-left {
+    color: white;
+}
+
+input[type="checkbox"]:not(:checked) + .switch .option-right {
+    color: #555;
+}

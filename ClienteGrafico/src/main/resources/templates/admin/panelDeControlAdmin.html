@@ -1,0 +1,66 @@
+<html th:replace="~{layout/base :: html}">
+
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/panelDeControl.css}" rel="stylesheet">
+</th:block>
+
+
+<main th:fragment="contenido" class="control">
+    <section class="mb-5">
+        <h1 class="text-primary">Panel de Control</h1>
+        <p class="text-muted">Resumen de la actividad en Metamapa</p>
+    </section>
+    <section class="cards-container">
+        <div class="card">
+            <div class="card-title">
+            <i class="fa fa-line-chart fs-3 text-info mb-3" ></i>
+            <h2>Actividad del Sistema</h2>
+                <p class="card-text">Monitoreá la actividad de los hechos y colecciones del sistema.</p>
+            </div>
+            <ul class="stats-list">
+                <li>Hechos registrados: <span th:text="${hechos}"></span></li>
+                <li>Colecciones creadas: <span th:text="${colecciones}"></span></li>
+                <li>Solicitudes pendientes: <span th:text="${cantSolicitudes}"></span></li>
+                <li>Usuarios activos: <span th:text="${usuarios}"></span></li>
+            </ul>
+                <a href="/actividad" class="big-btn">Ver más</a>
+        </div>
+
+        <section class="small-cards-container">
+            <div class="small-card">
+                <div class="small-card-title">
+                    <i class="fas fa-database fs-2 text-success mb-3"></i>
+                    <h2>Gestión de colecciones</h2>
+                    <p class="card-text">Configura y administra las colecciones de información.</p>
+                    <a href="/admin/gestionarColecciones" class="big-btn">Gestionar</a>
+                </div>
+            </div>
+            <div class="small-card">
+                <div class="small-card-title">
+                    <i class="fas fa-map-marker-alt fs-2 text-primary mb-3"></i>
+                    <h2>Gestión de hechos</h2>
+                    <p class="card-text">Resumen y administración de los hechos cargados.</p>
+                    <a href="/admin/gestionarHechos" class="big-btn">Gestionar</a>
+                </div>
+            </div>
+        </section>
+        <div class="card">
+            <div class="card-title">
+            <i class="fas fa-exclamation-triangle fs-2 text-warning mb-3"></i>
+            <h2>Solicitudes pendientes</h2>
+                <p class="card-text">Revisa y gestiona solicitudes de eliminación de hechos.</p>
+            </div>
+            <ul>
+                <li th:if="${#lists.isEmpty(solicitudes)}">
+                    No hay solicitudes pendientes.
+                </li>
+                <li th:each="solicitud : ${solicitudes}">
+                    <span th:text="'Solicitud #' + ${solicitud.id}"></span>
+                    <a th:href="@{'/admin/gestionarSolicitudes/' + ${solicitud.id}}" class="small-btn">Gestionar</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+</main>
+<th:block th:fragment="extraJs"></th:block>
+</html>

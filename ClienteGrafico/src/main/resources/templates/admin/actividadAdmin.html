@@ -1,0 +1,76 @@
+<html th:replace="~{layout/base :: html}">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/actividadAdmin.css}" rel="stylesheet">
+</th:block>
+
+<main th:fragment="contenido" class="container mt-5 d-flex flex-column align-items-center">
+
+    <section class="mb-5">
+        <h2 class="text-primary">Actividad del Sistema</h2>
+    </section>
+
+    <!-- ===== Solicitudes ===== -->
+    <h4 class="mb-3">Solicitudes de eliminación</h4>
+    <section class="cards-container">
+        <article class="stat-card">
+            <h3 th:text="${totalSolicitudes}">0</h3>
+            <p>Total recibidas</p>
+        </article>
+        <article class="stat-card">
+            <h3 th:text="${pendientes}">0</h3>
+            <p>Pendientes</p>
+        </article>
+        <article class="stat-card">
+            <h3 th:text="${resueltas}">0</h3>
+            <p>Resueltas</p>
+        </article>
+    </section>
+
+    <section class="bars-container" th:if="${totalSolicitudes > 0}">
+        <div class="bar-item">
+            <span>Aprobadas</span>
+            <div class="bar">
+                <div class="bar-fill"
+                     th:style="'width:' + ${pctAprobadas} + '%;'"
+                     th:text="${aprobadas}">0</div>
+            </div>
+        </div>
+        <div class="bar-item">
+            <span>Rechazadas</span>
+            <div class="bar">
+                <div class="bar-fill bg-danger"
+                     th:style="'width:' + ${pctRechazadas} + '%;'"
+                     th:text="${rechazadas}">0</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Hechos y Colecciones ===== -->
+    <h4 class="mb-3">Hechos y Colecciones</h4>
+    <section class="cards-container">
+        <article class="stat-card">
+            <h3 th:text="${cantHechos}">0</h3>
+            <p>Hechos cargados</p>
+        </article>
+        <article class="stat-card">
+            <h3 th:text="${cantColecciones}">0</h3>
+            <p>Colecciones cargadas</p>
+        </article>
+    </section>
+
+    <!-- ===== Contribuyentes ===== -->
+    <section class="cards-container">
+        <article class="stat-card">
+            <h3 th:text="${contribuyentesActivos}">0</h3>
+            <p>Contribuyentes activos</p>
+        </article>
+        <article class="stat-card">
+            <h3 th:text="${hechosPromedio}">0</h3>
+            <p>Hechos promedio por contribuyente</p>
+        </article>
+    </section>
+
+</main>
+
+<th:block th:fragment="extraJs"></th:block>
+</html>

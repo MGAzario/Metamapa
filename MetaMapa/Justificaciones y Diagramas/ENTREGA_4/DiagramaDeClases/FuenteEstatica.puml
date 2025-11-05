@@ -1,0 +1,41 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Fuente {
+    - id : Long
+    - nombre : String
+    - hechos : Set<Hecho>
+}
+
+class Hecho{
+    - id : Long
+    - titulo : String
+    - descripcion : String
+    - categoria : Categoria
+    - latitud : Double
+    - longitud : Double
+    - fechaDelHecho : LocalDateTime
+    - fechaCreacion : LocalDate
+
+    + setFechaCreacion() : Void
+}
+
+class Categoria {
+    - id : Long
+    - nombre : String
+    - hechos : Set<Hechos>
+}
+
+interface IImportador{
+    importar(InputStream stream) : List<Hecho>
+}
+
+class ImportadorCSV{
+    + importarCSV(InputStream stream) : List<Hecho>
+}
+
+Fuente -->" * " Hecho
+Hecho --> Categoria
+IImportador --left>" * " Hecho
+IImportador <|.. ImportadorCSV
+@enduml

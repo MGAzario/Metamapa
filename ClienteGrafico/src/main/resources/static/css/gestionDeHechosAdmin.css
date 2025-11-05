@@ -1,0 +1,53 @@
+main h1.text-primary {
+    font-size: 2.2rem;
+    margin-bottom: 0.3rem;
+}
+
+.card.shadow-sm {
+    border-radius: 1rem;
+    padding: 1.5rem;
+}
+
+.list-group-item {
+    border-radius: 0.5rem;
+    margin-bottom: 8px;
+    border: 1px solid #ddd;
+}
+
+.btn-group .btn {
+    border-radius: 20px;
+    padding: 6px 14px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-modificaciones {
+    background-color: #ff9800;   /* Naranja */
+    border: none;
+    color: white;
+}
+
+.btn-modificaciones:hover {
+    background-color: #e68900;   /* Más oscuro al pasar el mouse */
+    color: white;
+}
+
+.btn-group .btn:hover {
+    transform: scale(1.05);
+}
+
+.list-group-item.clickable {
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.list-group-item.clickable:hover {
+    background-color: #f0f8ff; /* celestito */
+}
+
+.list-group-item.clickable:active {
+    background-color: #dbefff; /* más fuerte al clickear */
+}
+
+.hecho-item strong {
+    word-wrap: break-word;
+}

@@ -1,0 +1,83 @@
+<html th:replace="~{layout/base :: html}">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/gestionDeSolicitudesAdmin.css}" rel="stylesheet">
+</th:block>
+
+<main th:fragment="contenido" class="container flex-grow-1 pt-5">
+    <div class="card shadow p-4">
+        <h2 class="mb-4 text-center" th:text="'Solicitud de Eliminación #' + ${solicitud.id}"></h2>
+
+        <div class="mb-3">
+            <h5>Hecho</h5>
+            <p th:text="${solicitud.idHecho}"></p>
+        </div>
+
+        <div class="mb-3">
+            <h5>Justificación</h5>
+            <p th:text="${solicitud.fundamento}"></p>
+        </div>
+
+        <div class="mb-3">
+            <h5>Fecha de solicitud</h5>
+            <p th:text="${solicitud.fechaDeCreacion}"></p>
+        </div>
+        <!-- Acciones -->
+        <div class="d-flex justify-content-center gap-3">
+            <button class="btn btn-success px-4"
+                    th:onclick="'procesarSolicitud(' + ${solicitud.id} + ', \'aprobar\')'">Aceptar</button>
+            <button class="btn btn-danger px-4"
+                    th:onclick="'procesarSolicitud(' + ${solicitud.id} + ', \'rechazar\')'">Rechazar</button>
+            <button class="btn btn-secondary px-4" onclick="window.history.back()">Volver</button>
+
+        </div>
+    </div>
+    <div class="modal fade" id="mensajeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <h5 id="mensajeModalTitulo" class="mb-3"></h5>
+                <button class="btn btn-primary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:fragment="extraJs">
+    <script>
+
+
+        function procesarSolicitud(id, accion) {
+            console.log(id, accion);
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+            fetch(`/admin/solicitudes/${id}/procesar?accion=${accion}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken
+                },
+                credentials: 'include'
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error('Error al procesar');
+                    return response.text();
+                })
+                .then(mensaje => {
+                    mostrarModalMensaje(mensaje);
+                    setTimeout(() => window.location.href = '/admin', 2000);
+                })
+                .catch(error => mostrarModalMensaje(error.message, false));
+        }
+
+        function mostrarModalMensaje(texto, exito = true) {
+            const titulo = document.getElementById('mensajeModalTitulo');
+            titulo.textContent = texto;
+            titulo.classList.toggle('text', exito);
+            titulo.classList.toggle('text', !exito);
+
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('mensajeModal'));
+            modal.show();
+        }
+    </script>
+
+</th:block>
+</html>

@@ -1,0 +1,51 @@
+@startuml
+
+entity "hecho" as hecho {
+    * id INTEGER(11) <<PK>>
+    --
+    * titulo VARCHAR(100) NOT NULL
+    * descripcion VARCHAR(1000) NOT NULL
+    * fechaDelHecho DATE
+    * fechaCreacion DATE
+    * ubicacion_id : Long <<FK>>
+}
+
+entity "categoria" as categoria {
+    * id INTEGER(11) <<PK>>
+    --
+    * nombre VARCHAR(100) NOT NULL
+}
+
+entity "ubicacion" as ubicacion {
+    * id INTEGER(11) <<PK>>
+    --
+    * latitud DOUBLE NOT NULL
+    * longitud DOUBLE NOT NULL
+    * lugar VARCHAR(100) NOT NULL
+}
+
+entity "hecho_x_categoria" as hecho_categoria {
+    * hecho_id INTEGER <<FK>>
+    * categoria_id INTEGER <<FK>>
+}
+
+entity "hecho_x_categoria" as hecho_categoria {
+    * hecho_id INTEGER <<FK>>
+    * categoria_id INTEGER <<FK>>
+}
+
+entity "diccionario_normalizador" as diccionario_normalizador {
+     * id INTEGER(11) <<PK>>
+     --
+     * tipo VARCHAR(100) NOT NULL
+     * variante VARCHAR(100) NOT NULL
+     * valorNormalizado VARCHAR(100) NOT NULL
+}
+
+''-------------------- RELACIONES -------------------''
+
+hecho ||--o{ hecho_categoria
+categoria ||--o{ hecho_categoria
+hecho }o--|| ubicacion
+
+@enduml

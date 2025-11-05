@@ -1,0 +1,89 @@
+<html th:replace="~{layout/base :: html}">
+
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/formularioCargaDeHechos.css}" rel="stylesheet">
+</th:block>
+
+<main th:fragment="contenido" class="container mt-5 d-flex justify-content-center align-items-start">
+    <section class="mb-5 w-100 d-flex flex-column align-items-center">
+        <h2 class="text-primary mb-4" th:text="${titulo}">Carga de Hechos</h2>
+
+        <div class="formbold-main-wrapper">
+            <div class="formbold-form-wrapper">
+                <form th:action="@{/contribuyente/cargar}" th:object="${hechoForm}" method="post" enctype="multipart/form-data">
+
+                    <div class="formbold-input-flex">
+                        <div>
+                            <label for="titulo" class="formbold-form-label">Título del Hecho</label>
+                            <input id="titulo" type="text" th:field="*{titulo}" class="formbold-form-input" placeholder="ej: Desastres Naturales" required/>
+                        </div>
+                        <div>
+                            <label for="categoria" class="formbold-form-label">Categoría</label>
+                            <select id="categoria" th:field="*{categoria}" multiple class="formbold-form-select" required>
+                                <option th:each="cat : ${categorias}"
+                                        th:value="${cat}"
+                                        th:text="${cat}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="formbold-input-flex">
+                        <div>
+                            <label for="ubicacion" class="formbold-form-label">Ubicación</label>
+                            <select id="ubicacion" th:field="*{ubicacion}" class="formbold-form-select" required>
+                                <option value="seleccione" disabled selected>Seleccione una opción</option>
+                                <option value="Buenos Aires">Buenos Aires</option>
+                                <option value="CABA">Ciudad Autónoma de Buenos Aires</option>
+                                <option value="Catamarca">Catamarca</option>
+                                <option value="Chaco">Chaco</option>
+                                <option value="Chubut">Chubut</option>
+                                <option value="Córdoba">Córdoba</option>
+                                <option value="Corrientes">Corrientes</option>
+                                <option value="Entre Ríos">Entre Ríos</option>
+                                <option value="Formosa">Formosa</option>
+                                <option value="Jujuy">Jujuy</option>
+                                <option value="La Pampa">La Pampa</option>
+                                <option value="La Rioja">La Rioja</option>
+                                <option value="Mendoza">Mendoza</option>
+                                <option value="Misiones">Misiones</option>
+                                <option value="Neuquén">Neuquén</option>
+                                <option value="Río Negro">Río Negro</option>
+                                <option value="Salta">Salta</option>
+                                <option value="San Juan">San Juan</option>
+                                <option value="San Luis">San Luis</option>
+                                <option value="Santa Cruz">Santa Cruz</option>
+                                <option value="Santa Fe">Santa Fe</option>
+                                <option value="Santiago del Estero">Santiago del Estero</option>
+                                <option value="Tierra del Fuego">Tierra del Fuego</option>
+                                <option value="Tucumán">Tucumán</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="fechaDelHecho" class="formbold-form-label">Fecha</label>
+                            <input id="fechaDelHecho" type="date" th:field="*{fechaDelHecho}" class="formbold-form-input"/>
+                        </div>
+                    </div>
+
+                    <div class="formbold-textarea">
+                        <label for="descripcion" class="formbold-form-label">Descripción</label>
+                        <textarea id="descripcion" rows="3" th:field="*{descripcion}" class="formbold-form-input"
+                                  placeholder="Escriba una breve descripción del Hecho..."></textarea>
+                    </div>
+
+                    <div class="formbold-input-file">
+                        <label for="archivoMultimedia" class="formbold-input-label">
+                            Adjuntar multimedia
+                        </label>
+                        <input type="file" name="archivoMultimedia" id="archivoMultimedia" />
+                    </div>
+
+                    <button type="submit" class="formbold-btn">Cargar Hecho</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<th:block th:fragment="extraJs"></th:block>
+</html>

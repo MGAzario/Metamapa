@@ -1,0 +1,304 @@
+<html th:replace="~{layout/base :: html}">
+
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/gestionDeColeccionesAdmin.css}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</th:block>
+
+<main th:fragment="contenido" class="container flex-grow-1 pt-5">
+    <section class="text-center mb-5">
+        <h1 class="text-primary">Gestión de Colecciones</h1>
+        <p class="text-muted">Cree y administre colecciones de hechos desde esta sección</p>
+    </section>
+
+    <!-- Botón crear -->
+    <div class="mb-3">
+        <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#crearColeccionCard">
+            ➕ Crear
+        </button>
+    </div>
+
+    <div class="collapse" id="crearColeccionCard">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Nueva Colección</h5>
+                <form th:action="@{/admin/crearColeccion}" th:object="${coleccionForm}" method="post" class="mt-4">
+
+                    <!-- Nombre -->
+                    <div class="mb-3">
+                        <label th:for="titulo" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" th:field="*{titulo}" placeholder="Ej. Cambios Climáticos" required>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-3">
+                        <label th:for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" th:field="*{descripcion}" rows="2" placeholder="Agregue una breve descripción"></textarea>
+                    </div>
+
+                    <!-- Criterios -->
+                    <div class="mb-3">
+                        <label class="form-label">Criterios de Pertenencia</label>
+                        <div id="criteriosList"></div>
+                        <div id="criteriosHidden"></div>
+                        <button type="button" class="btn btn-outline-primary mt-2" id="btnAgregarCriterio">➕ Agregar Criterio</button>
+                    </div>
+
+                    <!-- Modal Agregar Criterio -->
+                    <div class="modal fade" id="criterioModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Agregar Criterio</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body" id="criterioFormContainer">
+                                    <label>Tipo de Criterio</label>
+                                    <select class="form-select" id="selectTipoCriterio">
+                                        <option value="" disabled selected>Selecciona un criterio</option>
+                                        <option value="Fecha del Hecho">Fecha del Hecho</option>
+                                        <option value="Categoría">Categoría</option>
+                                        <option value="Ubicacion">Ubicación</option>
+                                    </select>
+                                    <div id="criterioDetalle" class="mt-3"></div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="button" class="btn btn-primary" id="btnAgregarCriterioModal">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fuentes -->
+                    <div class="mb-3">
+                        <label class="form-label">Fuentes Asociadas</label>
+                        <div id="fuentesList" class="mt-3"></div>
+                        <div id="fuentesHidden"></div>
+                        <!--<button type="button" id="nuevaFuente" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Agregar fuente
+                        </button>-->
+                        <button type="button" class="btn btn-outline-primary mt-2" id="nuevaFuente">
+                            ➕ Agregar Fuente
+                        </button>
+
+                    </div>
+
+                    <!-- Modal Agregar Fuente -->
+                    <div class="modal fade" id="fuenteModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Agregar Fuente</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <label>Fuente</label>
+                                    <select class="form-select" id="selectFuente">
+                                        <option value="" disabled selected>Seleccione fuente</option>
+                                        <option th:each="fuente : ${fuentes}" th:value="${fuente.id}" th:text="${fuente.nombre}"></option>
+                                    </select>
+
+                                    <div class="mt-2 text-danger" id="fuenteError" style="display:none;">Ya existe una fuente ESTATICA</div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="button" class="btn btn-primary" id="btnAgregarFuenteModal">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Algoritmo dinámico -->
+                    <div class="mb-3">
+                        <label class="form-label">Algoritmo de Consenso</label>
+                        <div id="algoritmoList" class="mt-2"></div>
+                        <div id="algoritmoHidden"></div>
+                        <button type="button" class="btn btn-outline-primary mt-2" id="btnAgregarAlgoritmo">➕ Seleccionar Algoritmo</button>
+                    </div>
+
+                    <!-- Modal Algoritmo -->
+                    <div class="modal fade" id="algoritmoModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Seleccionar Algoritmo de Consenso</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <select class="form-select" id="selectAlgoritmo">
+                                        <option value="" disabled selected>Seleccione algoritmo</option>
+                                        <option value="NINGUNO">Ninguno</option>
+                                        <option value="MAYORIA_SIMPLE">Mayoría Simple</option>
+                                        <option value="MAYORIA_ABSOLUTA">Mayoría Absoluta</option>
+                                        <option value="MULTIPLES_MENCIONES">Múltiples menciones</option>
+                                    </select>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="button" class="btn btn-primary" id="btnAgregarAlgoritmoModal">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-success w-100">Guardar Colección</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Tarjeta de colecciones creadas -->
+    <div class="card shadow-sm">
+        <div class="card-body"><h5 class="card-title text-primary">Colecciones Existentes</h5>
+            <p class="text-muted">Listado de colecciones creadas en el sistema</p>
+            <ul class="list-group">
+                <li th:each="coleccion : ${colecciones}"
+                    class="list-group-item d-flex justify-content-between align-items-center">
+                    <div th:text="${coleccion.titulo}">
+                        <strong></strong>
+                        <span class="badge bg-primary rounded-pill ms-2" th:text="${#lists.size(coleccion.criterios)} + ' criterios'">3 criterios</span>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar"
+                                title="Editar"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editarColeccionModal"
+                                th:attr="data-id=${coleccion.handle},
+                             data-nombre=${coleccion.titulo},
+                             data-descripcion=${coleccion.descripcion},
+                             data-algoritmo=${coleccion.algoritmoConsenso}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger"
+                                title="Eliminar"
+                                data-bs-toggle="modal"
+                                data-bs-target="#confirmarEliminarModal"
+                                th:attr="data-handle=${coleccion.handle}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div class="modal fade" id="confirmarEliminarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>¿Estás seguro de que quieres eliminar esta colección? Esta acción no se puede deshacer.</p>
+                </div>
+
+                <div class="modal-footer">
+                    <form id="formEliminar" th:action="@{/admin/eliminar/coleccion}" method="post">
+                        <input type="hidden" name="handle" id="handleEliminar">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="editarColeccionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Editar Colección</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form th:action="@{/admin/editar/coleccion}" th:object="${coleccionForm}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" th:field="*{handle}" id="coleccionId">
+
+                        <!-- Título -->
+                        <div class="mb-3">
+                            <label class="form-label">Título</label>
+                            <input type="text" th:field="*{titulo}" class="form-control" id="tituloColeccion" required>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <label class="form-label">Descripción</label>
+                            <textarea th:field="*{descripcion}" class="form-control" id="descripcionColeccion" rows="2"></textarea>
+                        </div>
+
+                        <!-- Algoritmo -->
+                        <div class="mb-3">
+                            <label class="form-label">Algoritmo de Consenso</label>
+                            <select th:field="*{algoritmoConsenso}" class="form-select" id="algoritmoConsenso">
+                                <option value="NINGUNO">Ninguno</option>
+                                <option value="MAYORIA_SIMPLE">Mayoría Simple</option>
+                                <option value="MAYORIA_ABSOLUTA">Mayoría Absoluta</option>
+                                <option value="MULTIPLES_MENCIONES">Múltiples menciones</option>
+                            </select>
+                        </div>
+
+                        <!-- Fuentes -->
+                        <div class="mb-3">
+                            <label class="form-label">Fuentes Asociadas</label>
+                            <div>
+                                <div th:each="fuente : ${fuentes}" class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           th:id="'fuente-' + ${fuente.id}"
+                                           th:value="${fuente.id}"
+                                           th:field="*{fuentes}">
+                                    <label class="form-check-label" th:for="'fuente-' + ${fuente.id}"
+                                           th:text="${fuente.nombre}"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Categorías
+                        <div class="mb-3">
+                            <label class="form-label">Categorías Asociadas</label>
+                            <select multiple th:field="*{categorias}" class="form-select" id="categoriasEditar">
+                                <option th:each="categoria : ${categorias}"
+                                        th:value="${categoria}"
+                                        th:text="${categoria}">
+                                </option>
+                            </select>
+                        </div>
+                        -->
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<th:block th:fragment="extraJs">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const categorias = /*[[${categorias}]]*/ [];
+        const ubicaciones = /*[[${ubicaciones}]]*/ [];
+        console.log('DEBUG', { categorias, ubicaciones });
+        /*]]>*/
+
+    </script>
+    <script src="/js/crearColeccion.js"></script>
+
+</th:block>
+
+</html>

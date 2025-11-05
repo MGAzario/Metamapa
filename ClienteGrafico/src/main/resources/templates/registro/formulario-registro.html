@@ -1,0 +1,46 @@
+<html th:replace="~{layout/base :: html}">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/common.css}" rel="stylesheet">
+</th:block>
+<main th:fragment="contenido" class="container flex-grow-1 d-flex justify-content-center align-items-center">
+    <div class="card shadow p-4 mt-5" style="max-width: 450px; width: 100%;">
+        <h2 class="text-center text-primary mb-4">Registrarse</h2>
+        <h4 class="text-center text-secondary mb-4" style="font-weight: normal; font-size: 1rem;">
+            Estás registrándote como contribuyente
+        </h4>
+
+        <form th:action="@{/registro/crear}" th:object="${usuario}"  method="post" id="formRegistro">
+            <div class="mb-3">
+                <label for="nombreUsuario" class="form-label">Nombre de Usuario *</label>
+                <input th:field="*{usuario}" type="text" class="form-control" id="nombreUsuario" required>
+                <div th:if="${#fields.hasErrors('usuario')}" class="text-danger">
+                    <small th:errors="*{usuario}">Error en usuario</small>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="passwordC" class="form-label">Contraseña *</label>
+                <input th:field="*{contrasenia}" type="password" class="form-control" id="passwordC" required>
+            </div>
+            <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre completo *</label>
+                <input th:field="*{nombre}" type="text" class="form-control" id="nombre" required>
+            </div>
+            <div class="mb-3">
+                <label for="emailC" class="form-label">Email (opcional)</label>
+                <input th:field="*{mail}" type="email" class="form-control" id="emailC">
+            </div>
+            <div class="mb-3">
+                <label for="telefono" class="form-label">Teléfono (opcional)</label>
+                <input th:field="*{telefono}" type="tel" class="form-control" id="telefono">
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Registrarme</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <small>¿Ya tienes cuenta? <a href="inicioSesion.html" class="text-primary text-decoration-none">Inicia sesión aquí</a></small>
+        </div>
+    </div>
+</main>
+<th:block th:fragment="extraJs"></th:block>
+</html>

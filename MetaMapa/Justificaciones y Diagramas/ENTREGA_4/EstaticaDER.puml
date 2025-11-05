@@ -1,0 +1,32 @@
+@startuml
+
+entity "hecho" as hecho {
+    * id INTEGER(11) <<PK>>
+    --
+    * titulo VARCHAR(100) NOT NULL
+    * descripcion VARCHAR(1000) NOT NULL
+    * latitud DOUBLE
+    * longitud DOUBLE
+    * fechaDelHecho DATE
+    * fechaCreacion DATE
+}
+
+
+entity "categoria" as categoria {
+    * id INTEGER(11) <<PK>>
+    --
+    * nombre VARCHAR(100) NOT NULL
+}
+
+entity "hecho_x_categoria" as hecho_categoria {
+    * hecho_id INTEGER <<FK>>
+    * categoria_id INTEGER <<FK>>
+}
+
+''-------------------- RELACIONES -------------------''
+
+hecho ||--o{ hecho_categoria
+categoria ||--o{ hecho_categoria
+
+
+@enduml

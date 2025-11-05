@@ -1,0 +1,140 @@
+<html th:replace="~{layout/base :: html}" xmlns:sec="http://www.w3.org/1999/xhtml">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/common.css}" rel="stylesheet">
+</th:block>
+<div th:fragment="contenido" class="container mt-5">
+    <section class="mb-5">
+        <h2 class="text-primary">Propósito de Metamapa</h2>
+        <p>
+            MetaMapa nace con la misión de ser una plataforma abierta, segura y confiable que permite a cualquier persona
+            acceder, registrar y visualizar hechos de interés público en tiempo real. Nuestra intención es fomentar la
+            transparencia, la colaboración ciudadana y la participación activa, combinando tecnología de código abierto con
+            principios de privacidad y protección de datos. Cada hecho registrado contribuye a construir un mapa colectivo de
+            información verificada, empoderando a las comunidades para tomar decisiones informadas y promover cambios positivos.
+        </p>
+    </section>
+
+
+    <section class="mb-5">
+        <h2 class="text-primary mb-4">Objetivos</h2>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex align-items-start">
+                <span class="badge bg-primary rounded-circle me-3">1</span>
+                <span>Garantizar el acceso libre y descentralizado a información verificada.</span>
+            </li>
+            <li class="list-group-item d-flex align-items-start">
+                <span class="badge bg-primary rounded-circle me-3">2</span>
+                <span>Proteger la identidad de los usuarios y asegurar la privacidad de sus datos.</span>
+            </li>
+            <li class="list-group-item d-flex align-items-start">
+                <span class="badge bg-primary rounded-circle me-3">3</span>
+                <span>Fomentar la participación ciudadana y la transparencia en la difusión de información.</span>
+            </li>
+        </ul>
+    </section>
+
+
+    <section class="mb-5">
+        <h2 class="text-primary">Colecciones Destacadas</h2>
+        <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+
+                <div th:each="coleccion, iterStat : ${coleccionesDestacadas}"
+                     th:classappend="${iterStat.index == 0} ? 'active' : ''"
+                     class="carousel-item">
+                    <a href="#"
+                       class="d-block position-relative collection-btn"
+                       data-bs-toggle="modal"
+                       data-bs-target="#coleccionModal"
+                       th:data-nombre="${coleccion.titulo}"
+                       th:data-desc="${coleccion.descripcion}"
+                       th:data-handle="${coleccion.handle}"
+                       th:data-algoritmo="${coleccion.algoritmoConsenso}">
+                        <div class="card mx-auto" style="width: 18rem;">
+                            <div class="card-body text-center">
+                                <h5 class="card-title" th:text="${coleccion.titulo}"></h5>
+                                <p class="card-text" th:text="${coleccion.descripcion}"></p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </section>
+
+    <div th:replace="~{/fragments/mapa}"></div>
+
+    <div class="modal fade" id="coleccionModal" tabindex="-1" aria-labelledby="coleccionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="coleccionModalLabel">Nombre de la Colección</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="coleccionModalDesc">Descripción...</p>
+                    <hr>
+                    <p><strong>Algoritmo de Consenso:</strong> <span id="coleccionModalAlgoritmo"></span></p>
+                    <p><strong>Handle:</strong> <span id="coleccionModalHandle"></span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:fragment="extraJs">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const hechos = [[${hechosMapa}]];
+        const colecciones = [[${coleccionesDestacadas}]]
+        /*]]>*/
+
+        // Inicializar mapa centrado en Buenos Aires
+        const map = L.map('map').setView([-34.6037, -58.3816], 11);
+
+        // Capa base
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        }).addTo(map);
+
+        // Agregar marcadores
+        hechos.forEach(hecho => {
+            if (hecho.latitud && hecho.longitud) {
+                const marker = L.marker([hecho.latitud, hecho.longitud]).addTo(map);
+                marker.bindPopup(`
+                <b>${hecho.titulo}</b><br>
+                <small><i>${hecho.categoria}</i></small><br>
+                <p>${hecho.descripcion}</p>
+            `);
+            }
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.collection-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nombre = btn.dataset.nombre;
+                    const desc = btn.dataset.desc;
+                    const handle = btn.dataset.handle;
+                    const algoritmo = btn.dataset.algoritmo;
+
+                    document.getElementById('coleccionModalLabel').textContent = nombre;
+                    document.getElementById('coleccionModalDesc').textContent = desc;
+                    document.getElementById('coleccionModalHandle').textContent = handle;
+                    document.getElementById('coleccionModalAlgoritmo').textContent = algoritmo;
+                });
+            });
+        });
+
+    </script>
+</th:block>
+</html>

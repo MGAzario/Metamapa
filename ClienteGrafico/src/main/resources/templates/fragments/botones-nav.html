@@ -1,0 +1,39 @@
+<nav th:fragment="boton-nav(currentUri)" class="d-none d-lg-block" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <ul class="nav">
+        <li class="nav-item">
+            <a class="nav-link"
+               th:href="@{/}"
+               th:classappend="${currentUri == '/' ? 'active' : ''}">
+                Inicio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link"
+               th:href="@{/public/coleccion}"
+               th:classappend="${currentUri == '/publico/coleccion' ? 'active' : ''}">
+                Colecciones
+            </a>
+        </li>
+        <li sec:authorize="hasAnyRole('ADMINISTRADOR','CONTRIBUYENTE')" class="nav-item">
+            <a class="nav-link"
+               th:href="@{/contribuyente/cargarHechos}"
+               th:classappend="${currentUri == '/contribuyente/cargarHechos' ? 'active' : ''}">
+                Cargar Hechos
+            </a>
+        </li>
+        <li sec:authorize="hasAnyRole('ADMINISTRADOR','CONTRIBUYENTE')" class="nav-item">
+            <a class="nav-link"
+               th:href="@{/contribuyente/hechos}"
+               th:classappend="${currentUri == '/contribuyente/hechos' ? 'active' : ''}">
+                Mis Hechos
+            </a>
+        </li>
+        <li sec:authorize="hasRole('ADMINISTRADOR')" class="nav-item">
+            <a class="nav-link"
+               th:href="@{/admin}"
+               th:classappend="${currentUri == '/admin' ? 'active' : ''}">
+                Panel de Control
+            </a>
+        </li>
+    </ul>
+</nav>

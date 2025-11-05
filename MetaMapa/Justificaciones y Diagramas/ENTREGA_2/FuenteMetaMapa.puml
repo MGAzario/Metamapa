@@ -1,0 +1,72 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class FuenteMetaMapaController {
+    - fuenteMetaMapaService : FuenteMetaMapaService
+    + getAllHechos(...) : List<Hecho>
+    + getAllColecciones() : List<Coleccion>
+    + getHechosDeColeccion(...) : List<Hecho>
+    + crearSolicitudEliminacion(...) : SolicitudEliminacion
+}
+
+class FuenteMetaMapaService {
+    - hechos : List<Hecho>
+    - colecciones : List<Coleccion>
+    + getAllHechosFiltrados(...) : List<Hecho>
+    + getAllColecciones() : List<Coleccion>
+    + getHechosDeCollectionFiltrados(...) : List<Hecho>
+    + crearSolicitudEliminacion(...) : SolicitudEliminacion
+}
+
+class Hecho {
+    - id : Long
+    - título : String
+    - descripcion : String
+    - categoria : String
+    - latitud : Double
+    - longitud : Double
+    - fechaDelHecho : LocalDateTime
+    - fechaCreacion : LocalDateTime
+    + getUbicacion() : String
+}
+
+class Coleccion {
+    - id: Long
+    - título : String
+    - descripcion: String
+    - hechos : List<Hecho>
+    + getHechos() : List<Hecho>
+}
+
+class SolicitudEliminacion {
+    - hecho : Hecho
+    - fundamento : String
+    - estadoSolicitud : EstadoSolicitud
+    - fechaDeCreacion : LocalDateTime
+    + aceptada() : void
+    + rechazada() : void
+    + cambiarEstado(EstadoSolicitud) : void
+}
+
+enum EstadoSolicitud {
+    APROBADA
+    RECHAZADA
+    PENDIENTE
+}
+
+class SolicitudEliminacionDTO {
+      + hechoId : Long
+      + fundamento : String
+}
+
+  FuenteMetaMapaController --> FuenteMetaMapaService
+  FuenteMetaMapaService --> Hecho
+  FuenteMetaMapaService --> Coleccion
+  FuenteMetaMapaService --> SolicitudEliminacion
+  Coleccion --> Hecho
+  SolicitudEliminacion --> Hecho
+  SolicitudEliminacion --> EstadoSolicitud
+
+  SolicitudEliminacionDTO ..> Hecho
+
+@enduml

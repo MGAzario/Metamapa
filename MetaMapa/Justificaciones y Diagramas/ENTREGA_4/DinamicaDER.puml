@@ -1,0 +1,50 @@
+@startuml
+''-------------------- ENTIDADES -------------------''
+'' CHEQUEAR ''
+entity "hecho" as hecho {
+    * id INTEGER(11) <<PK>>
+    * id_categoria INTEGER(11) <<FK>>
+    * id_coordenada INTEGER(11 <<FK>>
+    --
+    * titulo VARCHAR(100)
+    * descripcion VARCHAR(1000)
+    * fechaDelHecho DATE
+    * fechaCreacion DATE
+    * es_anonimo TINYINT
+    * estado_revision ENUM
+    '' no se como relacionar contenido, no dice ''
+}
+
+entity "categoria" as categoria {
+    * id INTEGER(11) <<PK>>
+    --
+    * nombre VARCHAR(100)
+}
+
+entity "sugerencia" as sugerencia {
+    * id INTEGER(11) <<PK>>
+    * id_hecho INTEGER(11) <<FK>>
+    * id_administrador INTEGER(11) <<FK>>
+    --
+    * texto TEXT
+    * fecha DATE
+}
+
+entity "administrador" as administrador {
+    * id INTEGER(11) <<PK>>
+    --
+}
+
+entity "coordenada" as coordenada {
+    * id INTEGER(11) <<PK>>
+    --
+    * latitud DOUBLE NOT NULL
+    * longitud DOUBLE NOT NULL
+}
+
+''-------------------- RELACIONES -------------------''
+categoria ||--o{ hecho
+hecho ||--o{ sugerencia
+administrador ||--o{ sugerencia
+coordenada ||--o{ hecho
+@enduml

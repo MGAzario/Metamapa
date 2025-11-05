@@ -1,0 +1,37 @@
+@startuml
+interface FuenteDeHechoPort{
+ +fetch(Fuente fuente): Set<Hecho>
+}
+class FuenteDinamicaAdapter{
+   -restTemplate: RestTemplate ;
+   -dinamicaMapper: DinamicaMapper ;
+   --
+   +fetch(Fuente fuente): Set<Hecho>
+}
+class FuenteEstaticaAdapter{
+   -restTemplate: RestTemplate ;
+   -estaticaMapper: estaticaMapper ;
+   --
+   +fetch(Fuente fuente): Set<Hecho>
+}
+
+class FuenteProxyAdapter{
+   -restTemplate: RestTemplate ;
+   -proxyMapper: ProxyMapper ;
+   --
+   +fetch(Fuente fuente): Set<Hecho>
+}
+class FuenteMetamapaAdapter{
+   -restTemplate: RestTemplate ;
+   -metamapaMapper: MetamapaMapper ;
+   --
+   +fetch(Fuente fuente): Set<Hecho>
+}
+
+FuenteDeHechoPort <|.. FuenteDinamicaAdapter
+FuenteDeHechoPort  <|.. FuenteEstaticaAdapter
+ FuenteDeHechoPort <|.. FuenteMetamapaAdapter
+  FuenteDeHechoPort <|.. FuenteProxyAdapter
+
+
+@enduml

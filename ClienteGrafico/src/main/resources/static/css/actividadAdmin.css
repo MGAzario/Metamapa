@@ -1,0 +1,77 @@
+main {
+    padding: 40px 80px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-size: 36px;
+    color: #2b2d42;
+    text-align: center;
+    width: 100%;
+}
+
+.cards-container {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0px 3px 6px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+.stat-card:hover {
+    transform: scale(1.05);
+}
+.stat-card h3 {
+    font-size: 28px;
+    margin-bottom: 10px;
+    color: #0d6efd;
+}
+.stat-card p {
+    font-size: 14px;
+    color: #444;
+}
+
+.bars-container {
+    width: 100%;
+    margin-bottom: 40px;
+}
+.bar-item {
+    margin-bottom: 15px;
+}
+.bar-item span {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+.bar {
+    width: 100%;
+    height: 25px;
+    background-color: #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.bar-fill {
+    height: 100%;
+    background-color: #0d6efd;
+    color: white;
+    font-size: 0.85rem;
+    line-height: 25px;
+    text-align: right;
+    padding-right: 10px;
+    border-radius: 8px 0 0 8px;
+}
+.bg-danger {
+    background-color: #d9534f !important;
+}

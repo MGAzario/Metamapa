@@ -1,0 +1,197 @@
+main {
+    padding: 40px 80px;
+    display: block; /* o grid, según tu intención */
+}
+
+.mb-5 {
+    text-align: center;
+}
+
+main h1 {
+    margin-bottom: 10px;
+    font-size: 40px;
+    color: #2b2d42;
+    text-align: center;
+    width: 100%;
+}
+
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+    align-items: stretch;
+}
+
+
+
+.card-title{
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+    color: #2b2d42;
+}
+
+.card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    transition: transform 0.3s ease;
+}
+
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card i {
+    font-size: 60px;
+    color: #0d6efd;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    margin: 10px 0;
+    font-size: 20px;
+    color: #2b2d42;
+    text-align: center;
+    font-weight: bold;
+}
+
+
+.card p {
+    font-size: 14px;
+    color: #444;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.card ul {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.card li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    padding: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.card .small-btn {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.card .small-btn:hover {
+    background: white;
+    border: 1px solid #0d6efd;
+    color: #0d6efd;
+}
+
+.placeholder-content {
+    height: 100px;
+    border: 1px dashed #999;
+    margin-bottom: 15px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 14px;
+}
+
+.small-cards-container {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+
+    align-items: stretch; /* para que todas las cards tengan la misma altura */
+}
+
+.small-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+    width: 100%; /* importante para que llene la columna */
+}
+
+
+.small-card-title {
+    text-align: center;
+}
+
+.small-card h2 {
+    margin: 10px 0;
+    font-size: 18px;
+    color: #2b2d42;
+    font-weight: bold;
+}
+
+.small-card p {
+    font-size: 14px;
+    color: #444;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.big-btn {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 50%;
+}
+
+.big-btn:hover {
+    background: white;
+    border: 1px solid #0d6efd;
+    color: #0d6efd;
+}
+
+.small-card:hover {
+    transform: scale(1.05);
+}
+
+.stats-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+    font-size: 14px;
+    color: #444;
+    text-align: center;
+}
+

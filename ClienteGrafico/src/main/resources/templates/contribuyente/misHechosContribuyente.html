@@ -1,0 +1,129 @@
+<html th:replace="~{layout/base :: html}">
+
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/misHechosContribuyente.css}" rel="stylesheet">
+</th:block>
+
+<main th:fragment="contenido" class="container mt-5 d-flex justify-content-center align-items-center">
+    <section class="mb-5">
+        <h2 class="text-primary">Mis Hechos Cargados</h2>
+    </section>
+
+    <p th:if="${#lists.isEmpty(hechos)}">Todavía no cargaste ningún hecho.</p>
+    <section class="cards-container" th:if="${!#lists.isEmpty(hechos)}">
+        <article class="card" th:each="hecho : ${hechos}">
+            <div class="card-header">
+                <h3 th:text="${hecho.titulo}">Título del Hecho</h3>
+                <p th:text="${hecho.descripcion}">Descripción del hecho...</p>
+            </div>
+            <div class="card-img" th:if="${hecho.imagenUrl != null}">
+                <img th:src="${hecho.imagenUrl}" alt="Imagen del hecho">
+            </div>
+            <div class="card-body">
+                <div class="card-footer">
+                    <div class="meta-info">
+                        <div th:text="'Ubicación: ' + (${hecho.ubicacion} ?: '—')">Ubicación: —</div>
+                        <div th:text="'Fecha del hecho: ' + ${#temporals.format(hecho.fechaDelHecho, 'dd MMM yyyy')}">Fecha del hecho: 23 dic 2001</div>
+                        <div class="creacion"
+                              th:text="'Creado: ' + ${#temporals.format(hecho.fechaCreacion, 'dd MMM yyyy')}">Creado: 13 oct 2025</div>
+                    </div>
+                    <div></div>
+                    <button class="editar btn btn-primary"
+                            th:if="${hecho.reciente}"
+                            th:data-id="${hecho.id}"
+                            th:data-titulo="${hecho.titulo}"
+                            th:data-descripcion="${hecho.descripcion}"
+                            th:data-categoria="${hecho.categoria}"
+                            th:data-fecha="${hecho.fechaDelHecho}">
+                        Editar
+                    </button>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <div class="modal fade" id="editarHechoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4"
+                 style="max-width: 600px; margin: auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+                <div class="header">
+                    <h1>Editar Hecho</h1>
+                    <p>Podés modificar la información del hecho durante los primeros 7 días desde su creación.</p>
+                </div>
+                <form id="editarHechoForm">
+                    <input type="hidden" id="hechoIdEditar">
+
+                    <div class="mb-3">
+                        <label for="tituloEditar" class="form-label">Título</label>
+                        <input type="text" id="tituloEditar" name="titulo" class="form-control" maxlength="100" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcionEditar" class="form-label">Descripción</label>
+                        <textarea id="descripcionEditar" name="descripcion" class="form-control" rows="3" maxlength="500" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="categoriaEditar" class="form-label">Categoría</label>
+                        <input type="text" id="categoriaEditar" name="categoria" class="form-control" maxlength="100">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fechaHechoEditar" class="form-label">Fecha del hecho</label>
+                        <input type="date" id="fechaHechoEditar" name="fechaDelHecho" class="form-control" required>
+                    </div>
+
+                    <div class="buttons d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:fragment="extraJs">
+    <script>
+        document.querySelectorAll('.editar').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('hechoIdEditar').value = btn.dataset.id;
+                document.getElementById('tituloEditar').value = btn.dataset.titulo;
+                document.getElementById('descripcionEditar').value = btn.dataset.descripcion;
+                document.getElementById('categoriaEditar').value = btn.dataset.categoria;
+                document.getElementById('fechaHechoEditar').value = btn.dataset.fecha;
+
+                const modal = new bootstrap.Modal(document.getElementById('editarHechoModal'));
+                modal.show();
+            });
+        });
+
+        document.getElementById('editarHechoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('hechoIdEditar').value;
+            const hechoEditado = {
+                titulo: document.getElementById('tituloEditar').value,
+                descripcion: document.getElementById('descripcionEditar').value,
+                categoria: document.getElementById('categoriaEditar').value,
+                fechaDelHecho: document.getElementById('fechaHechoEditar').value
+            };
+
+            fetch(`/contribuyente/hechos/${id}/editar`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(hechoEditado)
+            })
+                .then(resp => {
+                    console.log(resp);
+                    if (!resp.ok) throw new Error('Error al guardar los cambios');
+                    return resp.text();
+                })
+                .then(msg => {
+                    alert(msg);
+                    location.reload();
+                })
+                .catch(err => alert(err.message));
+        });
+    </script>
+</th:block>
+</html>

@@ -1,0 +1,155 @@
+@startuml
+
+' ===== Clases =====
+class Coleccion {
+  -id : Long
+  -handle : String
+  -titulo : String
+  -descripcion : String
+  -creadoPor : Usuario
+  -criterios : Set<ColeccionCriterio>
+  -algoConsenso : AlgoConsenso
+  -fuentes : Set<Fuente>
+  -creadaEn : LocalDateTime
+  -actualizadaEn : LocalDateTime
+}
+
+class Categoria {
+  -id : Long
+  -nombre : String
+  -hechos : Set<Hecho>
+}
+
+class Hecho {
+  -id : Long
+  -titulo : String
+  -descripcion : String
+  -categorias: Set<Categoria>
+  -coordenada : Coordenada
+  -fechaDelHecho : LocalDate
+  -fechaCreacion : LocalDate
+  -cumpleCriterios : boolean
+  -dadoDeBaja : boolean
+  -curado : boolean
+  --
+  +isCurado() : Boolean
+  +darDeBaja() : void
+  +estaActivo() : boolean
+}
+
+class Coordenada {
+  -id : Long
+  -latitud : Double
+  -longitud : Double
+}
+
+class SolicitudEliminacion {
+  -id : Long
+  -hecho: Hecho
+  -fundamento : String
+  -estadoSolicitud : EstadoSolicitud
+  -fechaDeCreacion : LocalDateTime
+  -decididoPor : Usuario
+  --
+  +aceptada() : void
+  +rechazada() : void
+}
+
+abstract class ColeccionCriterio {
+  -id : Long
+  -coleccion: Coleccion
+  -operador : OperadorLogico
+  --
+  +matches(Hecho h) : boolean
+}
+
+class CriterioEsCategoria {
+  -categoria: Categoria
+  --
+  +matches(Hecho h) : boolean
+}
+
+class CriterioFechaEntre {
+  -desde : LocalDate
+  -hasta : LocalDate
+  --
+  +matches(Hecho h) : boolean
+}
+
+class CriterioUbicacion {
+  -latMin : Double
+  -latMax : Double
+  -lonMin : Double
+  -lonMax : Double
+  --
+  +matches(Hecho h) : boolean
+}
+
+class Usuario {
+  -id : Long
+  -usuario : String
+  -contrasenia : String
+  -rol : Rol
+  -colecciones: Set<Coleccion>
+}
+
+abstract class Fuente {
+  -id : Long
+  -nombre : String
+  -hechos : Set<Hecho>
+}
+class FuenteDinamica {
+  -baseUrl : String
+  -token : String
+}
+class FuenteEstatica {
+  -pathCsv : String
+}
+class FuenteMetamapa {
+  -interna : Fuente
+}
+class FuenteProxy {
+  -interna : Fuente
+}
+
+
+
+
+
+
+
+' ======= Herencias / Realizaciones =======
+Fuente <|-- FuenteDinamica
+Fuente <|-- FuenteEstatica
+Fuente <|-- FuenteMetamapa
+Fuente <|-- FuenteProxy
+
+
+ColeccionCriterio <|-- CriterioEsCategoria
+ColeccionCriterio <|-- CriterioFechaEntre
+
+ColeccionCriterio <|-- CriterioUbicacion
+
+
+
+' ======= Asociaciones =======
+Usuario --> "*" Coleccion
+Coleccion *-- "*" ColeccionCriterio
+Coleccion o-- "*" Fuente
+Hecho "*" <-->"*" Categoria
+Hecho --right> SolicitudEliminacion
+Hecho --> Coordenada
+Hecho "*"<--left Fuente
+SolicitudEliminacion --> Usuario
+
+Categoria <-- CriterioEsCategoria
+
+
+
+
+
+
+
+
+
+@enduml

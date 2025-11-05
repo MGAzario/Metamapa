@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MetaMapa - Visualizador</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../styles/visualizador.css" />
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+  <a class="visually-hidden visually-hidden-focusable position-absolute" href="#contenido">Saltar al contenido principal</a>
+
+
+<header class="bg-white border-bottom shadow-sm" role="banner">
+    <div class="page d-flex align-items-center justify-content-between py-3">
+        <div class="d-flex align-items-center gap-2 site-header">
+            <i class="fas fa-globe text-primary fs-3" aria-hidden="true"></i>
+            <strong class="h5 m-0">MetaMapa</strong>
+        </div>
+
+          <!-- Botón hamburguesa solo en móvil -->
+        <button class="btn btn-outline-primary d-lg-none" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#menuMobile"
+                aria-controls="menuMobile" aria-label="Abrir menú">
+            <i class="fas fa-bars"></i>
+        </button>
+
+          <!-- Nav visible solo en escritorio -->
+        <nav aria-label="principal" class="d-none d-lg-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="#colecciones" aria-current="page">Colecciones</a>
+            <a class="btn btn-outline-secondary btn-sm" href="#accesibilidad">Accesibilidad</a>
+        </nav>
+    </div>
+</header>
+
+  <!-- Menú offcanvas para móviles -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="menuMobile" aria-labelledby="menuMobileLabel">
+      <div class="offcanvas-header">
+          <h5 id="menuMobileLabel">Menú</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+      </div>
+      <div class="offcanvas-body">
+          <nav class="nav flex-column">
+              <a class="nav-link" href="#colecciones">Colecciones</a>
+              <a class="nav-link" href="#accesibilidad">Accesibilidad</a>
+          </nav>
+      </div>
+</div>
+
+
+  <main id="contenido" class="page flex-grow-1" role="main">
+  <!-- Filtros -->
+  <section id="coleccion" class="my-5" aria-labelledby="tit-col-det">
+      <div class="section-head mb-2">
+          <h2 id="tit-col-det" class="h4 m-0">Incendios forestales en Argentina 2025</h2>
+          <a class="btn btn-outline-secondary btn-sm" href="#colecciones">
+              <i class="fa fa-arrow-left me-1" aria-hidden="true"></i>Volver
+          </a>
+      </div>
+      <p class="text-secondary">Navegá los hechos de esta colección. Podés <strong>filtrar</strong> y alternar entre modo <strong>curado</strong> e <strong>irrestricto</strong>.</p>
+
+      <!-- a) Modo de navegación -->
+      <form class="card p-3 shadow-soft mb-3" aria-labelledby="navmodo">
+          <fieldset>
+              <legend id="navmodo" class="h6">Modo de navegación</legend>
+              <div class="d-flex flex-wrap gap-3">
+                  <div class="form-check">
+                      <input class="form-check-input" type="radio" name="modo" id="modo-curado" checked />
+                      <label class="form-check-label" for="modo-curado">Curado (hechos con consenso)</label>
+                  </div>
+                  <div class="form-check">
+                      <input class="form-check-input" type="radio" name="modo" id="modo-libre" />
+                      <label class="form-check-label" for="modo-libre">Irrestricto (todos los hechos)</label>
+                  </div>
+              </div>
+          </fieldset>
+      </form>
+
+      <!-- b) Filtros -->
+      <form class="card p-3 shadow-soft mb-4" aria-labelledby="filtros">
+          <fieldset class="row g-3 align-items-end">
+              <legend id="filtros" class="h6">Filtros</legend>
+              <div class="col-12 col-md-3">
+                  <label for="fDesde" class="form-label">Fecha desde</label>
+                  <input type="date" id="fDesde" class="form-control" />
+              </div>
+              <div class="col-12 col-md-3">
+                  <label for="fHasta" class="form-label">Fecha hasta</label>
+                  <input type="date" id="fHasta" class="form-control" />
+              </div>
+              <div class="col-12 col-md-3">
+                  <label for="ubic" class="form-label">Ubicación</label>
+                  <input type="text" id="ubic" class="form-control" placeholder="Ej: Neuquén, Argentina" />
+              </div>
+              <div class="col-12 col-md-3">
+                  <label for="cat" class="form-label">Categoría</label>
+                  <select id="cat" class="form-select">
+                      <option value="">Todas</option>
+                      <option>Incendio forestal</option>
+                      <option>Columna de humo</option>
+                      <option>Alerta preventiva</option>
+                  </select>
+              </div>
+              <div class="col-12 col-md-3">
+                  <label for="fuente" class="form-label">Fuente</label>
+                  <select id="fuente" class="form-select">
+                      <option value="">Todas</option>
+                      <option>Estática (CSV)</option>
+                      <option>Dinámica (contribuyentes)</option>
+                      <option>Proxy (ONG externa)</option>
+                  </select>
+              </div>
+              <div class="col-12 col-md-3">
+                  <button type="submit" class="btn btn-primary w-100">Aplicar</button>
+              </div>
+              <div class="col-12 col-md-3">
+                  <button type="reset" class="btn btn-outline-secondary w-100">Limpiar</button>
+              </div>
+          </fieldset>
+      </form>
+
+      <!-- c) Resultados -->
+      <div class="grid grid-cols" aria-label="Resultados de hechos">
+          <article class="card p-3 shadow-soft">
+              <h3 class="h6 m-0">Foco activo en Parque Nacional Lanín</h3>
+              <p class="text-secondary mb-2">Reporte de columna de humo con propagación hacia el noreste.</p>
+              <ul class="list-unstyled small mb-3">
+                  <li><strong>Fecha:</strong> 2025-02-14</li>
+                  <li><strong>Ubicación:</strong> -39.61, -71.35 (Neuquén, AR)</li>
+                  <li><strong>Categoría:</strong> Incendio forestal</li>
+                  <li><strong>Fuente:</strong> Dinámica (contribuyentes)</li>
+              </ul>
+              <a href="#hecho" class="btn btn-outline-primary btn-sm">Ver detalle</a>
+          </article>
+      </div>
+  </section>
+
+
+
+    <section id="colecciones" class="my-4" aria-labelledby="tit-colecciones">
+      <div class="section-head mb-3">
+        <h1 id="tit-colecciones" class="h3 m-0">Colecciones disponibles</h1>
+        <form role="search" aria-label="Buscar colecciones" class="d-flex gap-2">
+          <label for="qCol" class="visually-hidden">Buscar colección</label>
+          <input id="qCol" name="q" type="search" class="form-control" placeholder="Buscar por título…" />
+          <button class="btn btn-primary" type="submit" aria-label="Buscar">
+            <i class="fa fa-search" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols">
+        <!-- Coleccion estatica de ejemplo 1 -->
+        <article class="card p-3 shadow-soft" aria-labelledby="col-1-t">
+          <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+              <h2 id="col-1-t" class="h5 m-0">Incendios forestales en Argentina 2025</h2>
+              <p class="text-secondary m-0 mt-1">Hechos reportados y provenientes de datasets públicos. Actualización horaria.</p>
+            </div>
+            <span class="pill" title="Identificador">handle: 550e8400-e29b-41d4-a716-446655440000</span>
+          </div>
+          <hr/>
+          <p class="m-0"><strong>Fuentes:</strong> Estáticas (CSV), Dinámicas (contribuciones), Proxy (otras ONG)</p>
+          <div class="mt-3 d-flex gap-2">
+            <a href="#coleccion" class="btn btn-primary btn-sm">Abrir</a>
+            <span class="pill">1.284 hechos</span>
+          </div>
+        </article>
+
+        <!-- Coleccion estatica de ejemplo 2 -->
+        <article class="card p-3 shadow-soft" aria-labelledby="col-2-t">
+          <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+              <h2 id="col-2-t" class="h5 m-0">Muertes viales en Argentina</h2>
+              <p class="text-secondary m-0 mt-1">Consolidado multi-fuente. Modo curado disponible.</p>
+            </div>
+            <span class="pill">handle: 123e4567-e89b-12d3-a456-426614174000</span>
+          </div>
+          <hr/>
+          <p class="m-0"><strong>Fuentes:</strong> Estáticas (CSV), Proxy (APIs)</p>
+          <div class="mt-3 d-flex gap-2">
+            <a href="#coleccion" class="btn btn-primary btn-sm">Abrir</a>
+            <span class="pill">8.413 hechos</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+
+
+  <footer class="bg-white py-4 mt-auto" role="contentinfo">
+    <div class="page small d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <p class="m-0">© 2025 MetaMapa</p>
+      <nav class="d-flex gap-3" aria-label="legal">
+        <a href="#">Política de privacidad</a>
+        <a href="#">Términos y condiciones</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

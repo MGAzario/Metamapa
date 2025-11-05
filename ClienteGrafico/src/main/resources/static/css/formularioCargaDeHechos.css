@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+main h2 {
+    margin-bottom: 30px;
+    font-size: 40px;
+    color: #0d6efd;
+    text-align: center;
+    font-weight: 700;
+}
+
+.formbold-main-wrapper * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+}
+
+.formbold-main-wrapper {
+    margin-top: 2rem;
+}
+
+.formbold-form-wrapper {
+    margin: 0 auto;
+    max-width: 600px;
+    width: 100%;
+    background: white;
+    padding: 40px 35px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.formbold-input-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.formbold-input-flex > div {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+}
+
+.formbold-form-label {
+    color: #07074D;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.formbold-form-input,
+.formbold-form-select,
+textarea {
+    width: 100%;
+    padding: 12px 10px;
+    border: 1px solid #DDE3EC;
+    background: #FFFFFF;
+    font-weight: 500;
+    font-size: 16px;
+    color: #07074D;
+    outline: none;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    min-height: 45px;
+}
+
+.formbold-form-input::placeholder,
+textarea::placeholder {
+    color: #536387;
+    font-weight: 400;
+}
+
+.formbold-form-input:focus,
+.formbold-form-select:focus,
+textarea:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 6px rgba(13, 110, 253, 0.2);
+}
+
+textarea {
+    resize: vertical;
+}
+
+.formbold-textarea {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 22px;
+}
+
+.formbold-input-file {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.formbold-input-file input[type="file"] {
+    margin-top: 8px;
+    position: relative;
+}
+
+.formbold-input-file .formbold-input-label {
+    font-weight: 500;
+    color: #0d6efd;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.formbold-input-file .formbold-input-label:hover {
+    color: #0b5ed7;
+}
+
+.formbold-btn {
+    font-size: 16px;
+    border-radius: 8px;
+    padding: 12px 25px;
+    border: none;
+    font-weight: 600;
+    background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+    color: white;
+    cursor: pointer;
+    margin-top: 30px;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.formbold-btn:hover {
+    box-shadow: 0px 6px 15px rgba(13, 110, 253, 0.3);
+    transform: translateY(-2px);
+}
+
+select[multiple] {
+    height: auto;
+    max-height: 150px;
+    overflow-y: auto;
+    border-radius: 6px;
+}
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eef1f5;
+    padding-top: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #374151;
+}
+
+.meta-info span {
+    margin-right: 8px;
+}
+
+.meta-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.editar.btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+    border: none;
+}

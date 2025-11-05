@@ -1,0 +1,19 @@
+<div th:replace="~{layout/base :: html}">
+    <th:block th:fragment="extraCss">
+        <link th:href="@{/css/error.css}" rel="stylesheet">
+    </th:block>
+
+    <main th:fragment="contenido" class="container error-container">
+
+        <h1>403</h1>
+        <h2>Acceso Denegado</h2>
+        <p class="lead">No tienes permiso para acceder a esta página. Puede que necesites iniciar sesión o no tengas los privilegios necesarios.</p>
+        <a th:href="@{/}" class="btn"><i class="fas fa-home"></i> Volver al inicio</a>
+        <p class="text-muted mt-4">
+            Si creés que esto es un error, podés
+            <a href="mailto:soporte@metamapa.com">contactar al equipo de soporte</a>.
+        </p>
+    </main>
+
+    <th:block th:fragment="extraJs"></th:block>
+</div>

@@ -1,0 +1,32 @@
+<div th:fragment="boton-loggin" class="position-relative d-none d-lg-flex align-items-center" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+    <!-- Si no está autenticado -->
+    <a sec:authorize="isAnonymous()" href="/login" class="btn btn-outline-primary d-flex align-items-center">
+        <i class="fas fa-user me-2"></i>
+        Iniciar sesión
+    </a>
+
+    <!-- Si está autenticado -->
+
+    <div sec:authorize="isAuthenticated()" class="dropdown">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user me-2"></i>
+            <span th:text="${#authentication.name}"></span>
+        </button>
+
+        <!--<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li>
+                <form th:action="@{/logout}" method="post">
+                    <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                </form>
+            </li>
+        </ul>-->
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li>
+                <form th:action="@{/logout}" method="post" style="display: block;">
+                    <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+<html th:replace="~{layout/base :: html}">
+<th:block th:fragment="extraCss">
+    <link th:href="@{/css/common.css}" rel="stylesheet">
+</th:block>
+<div th:fragment = "contenido" class="container mt-5">
+    <h2 class="mb-4 text-center">Listado de Colecciones</h2>
+
+
+
+    <!--  Cartel si no hay colecciones -->
+    <div th:if="${coleccionesPage.content.isEmpty()}" class="alert alert-warning text-center">
+        No hay colecciones disponibles.
+    </div>
+
+    <div th:if="${!coleccionesPage.content.isEmpty()}">
+        <div th:each="coleccion : ${coleccionesPage.content}" class="card mb-3 shadow-sm">
+            <a th:href="@{/public/listarHechos(handle=${coleccion.handle})}"
+               style="text-decoration: none; color: inherit;">
+                <div class="card-body">
+                    <h5 th:text="${coleccion.titulo}"></h5>
+                    <p th:text="${coleccion.descripcion}"></p>
+                </div>
+            </a>
+        </div>
+    <!-- Paginación -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+
+            <!-- Botón anterior -->
+            <li class="page-item" th:classappend="${coleccionesPage.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/public/coleccion(page=${coleccionesPage.number - 1})}">Anterior</a>
+            </li>
+
+            <!-- Números de página -->
+            <li th:each="i : ${#numbers.sequence(0, coleccionesPage.totalPages - 1)}"
+                class="page-item"
+                th:classappend="${i == coleccionesPage.number} ? 'active'">
+                <a class="page-link" th:href="@{/public/coleccion(page=${i})}" th:text="${i + 1}"></a>
+            </li>
+
+            <!-- Botón siguiente -->
+            <li class="page-item" th:classappend="${coleccionesPage.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/public/coleccion(page=${coleccionesPage.number + 1})}">Siguiente</a>
+            </li>
+
+        </ul>
+    </nav>
+    </div>
+</div>
+<th:block th:fragment="extraJs"></th:block>
+</html>
+

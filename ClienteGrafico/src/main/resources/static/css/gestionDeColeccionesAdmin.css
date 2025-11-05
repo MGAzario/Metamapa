@@ -1,0 +1,93 @@
+main h1.text-primary {
+    font-size: 2.2rem;
+    margin-bottom: 0.3rem;
+}
+
+main p.text-muted {
+    font-size: 1rem;
+}
+
+.card.shadow-sm {
+    border-radius: 1rem;
+    padding: 1.5rem;
+}
+
+input.form-control,
+textarea.form-control {
+    border-radius: 0.5rem;
+    border: 1px solid #ccc;
+}
+
+.criterios-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.criterio-btn {
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.criterio-btn:hover {
+    background-color: #0d6efd;
+    color: #fff;
+}
+
+.criterio-btn.selected {
+    background-color: #0d6efd;
+    color: white;
+}
+
+button.btn-success,
+button.btn-primary {
+    border-radius: 0.5rem;
+    padding: 0.6rem;
+    font-size: 1rem;
+}
+
+.btn-group .btn i {
+    font-size: 1rem;
+}
+
+.btn-group .btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* Que Select2 use el mismo alto y padding que form-select de Bootstrap 5 */
+#criterioDetalle .select2-container--bootstrap-5 .select2-selection {
+    height: calc(2.25rem + 2px); /* igual que .form-select */
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    background-color: #fff;
+}
+
+/* Placeholder gris igual a Bootstrap */
+#criterioDetalle .select2-container--bootstrap-5 .select2-selection__placeholder {
+    color: #6c757d;
+}
+
+/* Dropdown con bordes redondeados y sombra */
+#criterioDetalle .select2-container--bootstrap-5 .select2-dropdown {
+    border-radius: 0.375rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+}
+
+/* Margin debajo del label */
+#criterioDetalle label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    display: block;
+}
