@@ -46,8 +46,12 @@
             </div>
             <div class="col-sm-3">
                 <label class="form-label">Categoría nombre</label>
-                <input type="text" class="form-control" name="catNombre"
-                       th:value="${filtro != null} ? ${filtro.catNombre} : null">
+                <select class="form-control" name="catNombre">
+                    <option value="">-- Seleccionar categoría --</option>
+                    <option th:each="cat : ${categoriasDisponibles}"
+                            th:value="${cat}" th:text="${cat}">
+                    </option>
+                </select>
             </div>
 
             <div class="col-sm-3">

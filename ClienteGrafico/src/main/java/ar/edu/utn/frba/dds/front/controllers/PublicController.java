@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.front.services.HechosService;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -78,11 +79,15 @@ public class PublicController {
 
     Page<HechoDTO> hechosPage = hechosService.listarHechos(page, pageSize, handle, modoNav, filtro);
 
+    List<String> categoriasDisponibles = hechosService.obtenerNombresCategorias();
+
     model.addAttribute("titulo", "Listado de hechos");
     model.addAttribute("hechosPage", hechosPage);
     model.addAttribute("handle", handle);
     model.addAttribute("modoNavegacionActual", modoNav);
     model.addAttribute("filtro", filtro);
+
+    model.addAttribute("categoriasDisponibles", categoriasDisponibles);
     return "publico/listadoHechos";
   }
 

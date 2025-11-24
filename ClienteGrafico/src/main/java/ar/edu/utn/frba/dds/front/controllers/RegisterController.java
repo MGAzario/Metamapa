@@ -30,7 +30,7 @@ public class RegisterController {
     public String register(Model model){
         model.addAttribute("usuario", new UsuarioDTO());
         model.addAttribute("titulo", "Registrarse");
-        return "/registro/formulario-registro";
+        return "registro/formulario-registro";
     }
 
     @PostMapping("/crear")
