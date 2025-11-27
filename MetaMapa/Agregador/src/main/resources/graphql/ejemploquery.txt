@@ -1,0 +1,25 @@
+query {
+  hechos(paginacion: {
+    page: 0,
+    pageSize: 20,
+    catNombre: "INSEGURIDAD",
+    desde: "2025-01-01",
+    hasta: "2025-12-31"
+  }) {
+    totalElements
+    content {
+      id
+      titulo
+      fechaDelHecho
+      categoria
+      coordenada {
+        latitud
+        longitud
+      }
+    }
+  }
+}
+
+type Query {
+  coleccionRandom(cantidad: Int = 10): [Coleccion!]!
+}
