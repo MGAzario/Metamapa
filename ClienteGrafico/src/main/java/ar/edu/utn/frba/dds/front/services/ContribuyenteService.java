@@ -25,7 +25,7 @@ public class ContribuyenteService {
     private final String fuenteDinamica;
     private final String appUsuario;
 
-    @Value("${app.base.url:http://localhost:8085}")
+    @Value("${app.base.url:estadistica-front.up.railway.app:8080}")
     private String appBaseUrl;
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
