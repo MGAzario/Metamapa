@@ -110,7 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
         toggleCheckbox.addEventListener("change", function () {
             const nuevoModo = this.checked ? "curado" : "irrestricto";
 
-            fetch(`/public/listarHechos`, {
+            fetch(`public/listarHechos`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
