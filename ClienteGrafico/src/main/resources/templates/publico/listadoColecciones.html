@@ -14,7 +14,7 @@
 
     <div th:if="${!coleccionesPage.content.isEmpty()}">
         <div th:each="coleccion : ${coleccionesPage.content}" class="card mb-3 shadow-sm">
-            <a th:href="@{/public/listarHechos(handle=${coleccion.handle})}"
+            <a th:href="@{public/listarHechos(handle=${coleccion.handle})}"
                style="text-decoration: none; color: inherit;">
                 <div class="card-body">
                     <h5 th:text="${coleccion.titulo}"></h5>
@@ -28,19 +28,19 @@
 
             <!-- Botón anterior -->
             <li class="page-item" th:classappend="${coleccionesPage.first} ? 'disabled'">
-                <a class="page-link" th:href="@{/public/coleccion(page=${coleccionesPage.number - 1})}">Anterior</a>
+                <a class="page-link" th:href="@{public/coleccion(page=${coleccionesPage.number - 1})}">Anterior</a>
             </li>
 
             <!-- Números de página -->
             <li th:each="i : ${#numbers.sequence(0, coleccionesPage.totalPages - 1)}"
                 class="page-item"
                 th:classappend="${i == coleccionesPage.number} ? 'active'">
-                <a class="page-link" th:href="@{/public/coleccion(page=${i})}" th:text="${i + 1}"></a>
+                <a class="page-link" th:href="@{public/coleccion(page=${i})}" th:text="${i + 1}"></a>
             </li>
 
             <!-- Botón siguiente -->
             <li class="page-item" th:classappend="${coleccionesPage.last} ? 'disabled'">
-                <a class="page-link" th:href="@{/public/coleccion(page=${coleccionesPage.number + 1})}">Siguiente</a>
+                <a class="page-link" th:href="@{public/coleccion(page=${coleccionesPage.number + 1})}">Siguiente</a>
             </li>
 
         </ul>

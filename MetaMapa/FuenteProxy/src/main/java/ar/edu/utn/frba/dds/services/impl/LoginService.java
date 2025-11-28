@@ -21,7 +21,7 @@ public class LoginService{
 
     @Autowired
     public LoginService(WebClient.Builder builder) {
-        this.webClient = builder.baseUrl("http://localhost:8087").build();
+        this.webClient = builder.baseUrl("api.metamapa.url").build();
     }
 
     public Mono<Void> login(String email, String password) {

@@ -45,7 +45,7 @@ public class StatsService implements IStatsService {
     @Override
     public void updateStats() {
         RestTemplate restTemplate = new RestTemplate();
-        StatsInputDTO statsInputDTO = restTemplate.getForObject("http://localhost:8080/stats/", StatsInputDTO.class);
+        StatsInputDTO statsInputDTO = restTemplate.getForObject("http://agregador-back.up.railway.app:8080/stats/", StatsInputDTO.class);
         for (StatBase stat : estadisticas) {
             stat.calculateStats(statsInputDTO, filterStorage.getFilter());
             statsRepository.save(stat);
