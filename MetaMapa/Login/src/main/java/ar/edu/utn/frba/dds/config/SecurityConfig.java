@@ -24,31 +24,37 @@ public class SecurityConfig {
 
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
-        System.out.println("=== CONFIGURANDO SECURITY ===");
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
+		System.out.println("=== CONFIGURANDO SECURITY ===");
 
-        http
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> {
-                    // Endpoints públicos
-                    auth.requestMatchers("/auth/**").permitAll(); // login / refresh
-                    auth.requestMatchers(HttpMethod.GET, "/usuario/check/**").permitAll(); // <-- público
-                    auth.requestMatchers("/usuario/crear").permitAll(); // <-- público
-                    auth.requestMatchers("/query/**").permitAll(); // <-- público
-                    auth.requestMatchers("/api/query/**").permitAll(); // <-- público
+    http
+        .csrf(AbstractHttpConfigurer::disable)
+        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        // DESACTIVAR cualquier login web / basic
+        .formLogin(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable)
+        .exceptionHandling(ex -> ex
+            // Sin redirects, solo 401 cuando falta token
+            .authenticationEntryPoint((request, response, authEx) ->
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
+            )
+        )
+        .authorizeHttpRequests(auth -> {
+            auth.requestMatchers("/auth/**").permitAll();
+            auth.requestMatchers(HttpMethod.GET, "/usuario/check/**").permitAll();
+            auth.requestMatchers("/usuario/crear").permitAll();
+            auth.requestMatchers("/query/**").permitAll();
+            auth.requestMatchers("/api/query/**").permitAll();
 
-                  // Endpoints que requieren autenticación
-                    auth.requestMatchers("/auth/user/roles-permisos").authenticated();
-                    auth.requestMatchers("/usuario/**").authenticated(); // resto de /usuario
+            auth.requestMatchers("/auth/user/roles-permisos").authenticated();
+            auth.requestMatchers("/usuario/**").authenticated();
+            auth.requestMatchers("/admin/**").hasRole("ADMINISTRADOR");
 
-                  auth.requestMatchers("/admin/**").hasRole("ADMINISTRADOR");
+            auth.anyRequest().authenticated();
+        })
+        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
-                    // Cualquier otro endpoint requiere autenticación
-                    auth.anyRequest().authenticated();
-                })
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+    return http.build();
+}
 
-        return http.build();
-    }
 }
