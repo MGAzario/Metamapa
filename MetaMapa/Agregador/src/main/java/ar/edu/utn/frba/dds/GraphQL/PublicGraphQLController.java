@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.graphql;
 
 import ar.edu.utn.frba.dds.dtos.PaginacionRequest;
 import ar.edu.utn.frba.dds.dtos.response.ColeccionOutputDTO;
-import ar.edu.utn.frba.dds.dtos.response.HechoDTO;
+import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoDTO;
 import ar.edu.utn.frba.dds.dtos.response.HechoOutputDTO;
 import ar.edu.utn.frba.dds.dtos.response.HechosPageResponse;
 import ar.edu.utn.frba.dds.services.IColeccionesService;
