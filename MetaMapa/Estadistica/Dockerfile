@@ -7,7 +7,7 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn clean package -DskipTests -Dmaven.test.skip=true
+RUN mvn -B -e -X clean package -DskipTests -Dmaven.test.skip=true
 
 # ==========================
 # Etapa 2: Imagen final
