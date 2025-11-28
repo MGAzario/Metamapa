@@ -1,66 +1,62 @@
 package ar.edu.utn.frba.dds.config;
 
 import ar.edu.utn.frba.dds.filters.JwtAuthenticationFilter;
+import ar.edu.utn.frba.dds.services.LoginService;
+import ar.edu.utn.frba.dds.utils.JwtUtil;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import org.springframework.beans.factory.annotation.Value;
+import jakarta.servlet.http.HttpServletResponse;
+
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-	private final JwtAuthenticationFilter jwtFilter;
-	
-	@Value("${allowed.origins}")
-    private String allowedOrigins;
-	
-    
-
-    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
-        this.jwtFilter = jwtFilter;
-    }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> 
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+    public JwtAuthenticationFilter jwtAuthenticationFilter(JwtUtil jwtUtil) {
+        return new JwtAuthenticationFilter(jwtUtil);
+    }
+
+
+    @Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
+		System.out.println("=== CONFIGURANDO SECURITY ===");
+
+    http
+        .csrf(AbstractHttpConfigurer::disable)
+        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        // DESACTIVAR cualquier login web / basic
+        .formLogin(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable)
+        .exceptionHandling(ex -> ex
+            // Sin redirects, solo 401 cuando falta token
+            .authenticationEntryPoint((request, response, authEx) ->
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
             )
-            .authorizeHttpRequests(auth -> {
-                auth.requestMatchers("/atributos/**").permitAll();
-                auth.requestMatchers("/public/**").permitAll();
-                auth.requestMatchers("/admin/**").hasRole("ADMINISTRADOR");
-                auth.requestMatchers("/admin/delete/**").hasRole("ADMINISTRADOR");
-                auth.requestMatchers("/fuentes/**").hasRole("ADMINISTRADOR");
-                auth.requestMatchers("/estatica/hechos").permitAll();
-                auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll();
-                auth.requestMatchers("/v3/api-docs/**").permitAll();
-                auth.requestMatchers("/swagger-resources/**").permitAll();
-                auth.anyRequest().authenticated();
-            })
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        )
+        .authorizeHttpRequests(auth -> {
+            auth.requestMatchers("/auth/**").permitAll();
+            auth.requestMatchers(HttpMethod.GET, "/usuario/check/**").permitAll();
+            auth.requestMatchers("/usuario/crear").permitAll();
+            auth.requestMatchers("/query/**").permitAll();
+            auth.requestMatchers("/api/query/**").permitAll();
 
-        return http.build();
-    }
+            auth.requestMatchers("/auth/user/roles-permisos").authenticated();
+            auth.requestMatchers("/usuario/**").authenticated();
+            auth.requestMatchers("/admin/**").hasRole("ADMINISTRADOR");
 
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/public/**")
-                    .allowedOrigins(allowedOrigins.split(","))
-                    .allowedMethods("POST", "GET", "PUT", "DELETE")
-                    .allowCredentials(true);
-            }
-        };
-    }
+            auth.anyRequest().authenticated();
+        })
+        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
+    return http.build();
+}
+
 }
