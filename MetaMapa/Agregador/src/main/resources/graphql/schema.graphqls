@@ -1,5 +1,4 @@
-scalar Long
-
+# type Query principal
 type Query {
   # Equivalente a POST /hechos
   hechos(paginacion: PaginacionHechosInput!): HechosPage!
@@ -14,10 +13,9 @@ type Query {
   coleccionRandom(cantidad: Int = 10): [Coleccion!]!
 
   # Equivalentes a GET /cantHechos, /cantColecciones
-  cantHechos: Long!
-  cantColecciones: Long!
+  cantHechos: Int!
+  cantColecciones: Int!
 }
-
 
 input PaginacionHechosInput {
   page: Int!
@@ -27,9 +25,9 @@ input PaginacionHechosInput {
   desde: String
   hasta: String
 
-  catId: Long
+  catId: ID
   catNombre: String
-  fuenteId: Long
+  fuenteId: ID
   fuenteNombre: String
 
   ubicTxt: String
@@ -40,7 +38,7 @@ input PaginacionHechosInput {
 
 type HechosPage {
   content: [Hecho!]!
-  totalElements: Long!
+  totalElements: Int!
 }
 
 type Hecho {
@@ -58,7 +56,6 @@ type Coordenada {
   longitud: Float
 }
 
-# Ajustá estos campos a tu ColeccionOutputDTO real
 type Coleccion {
   handle: String!
   titulo: String

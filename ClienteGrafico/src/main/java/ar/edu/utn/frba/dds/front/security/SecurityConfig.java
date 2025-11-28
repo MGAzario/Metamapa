@@ -70,25 +70,18 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
         }
 
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/public/**")
-                        .allowedOrigins("http://localhost:8085")
-                        .allowedMethods("POST", "GET", "PUT", "DELETE")
-                        .allowCredentials(true);
-                registry.addMapping("/admin/**")
-                        .allowedOrigins("http://localhost:8085")
-                        .allowedMethods("POST", "GET", "PUT", "DELETE")
-                        .allowCredentials(true);
-                registry.addMapping("/api/georef/**")
-                        .allowedOrigins("http://localhost:8085")
-                        .allowedMethods("GET", "OPTIONS")
-                        .allowCredentials(true);
-            }
-        };
-    }
+	public WebMvcConfigurer corsConfigurer() {
+		return new WebMvcConfigurer() {
+			@Override
+			public void addCorsMappings(CorsRegistry registry) {
+				registry.addMapping("/**") // Aplica a todo, es mas limpio
+						.allowedOriginPatterns("*") // Permite cualquier origen (Railway y Localhost)
+						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+						.allowedHeaders("*")
+						.allowCredentials(true);
+			}
+		};
+	}
     }
 
 
