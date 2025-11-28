@@ -18,13 +18,3 @@ WORKDIR /app
 COPY --from=builder /app/target/*.jar app.jar
 
 CMD ["java", "-jar", "app.jar"]
-
-
-JWT_EXPIRATION="${{JWT_EXPIRATION}}"
-JWT_SECRET="${{JWT_SECRET}}"
-JWT_TOKEN="${{JWT_TOKEN}}"
-MYSQL_DATABASE="estadistica"
-MYSQL_PUBLIC_URL="jdbc:mysql://HOST:PORT/estadistica?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true"
-MYSQLPASSWORD="REMOVED"
-MYSQLUSER="root"
-NO_CACHE="1"
