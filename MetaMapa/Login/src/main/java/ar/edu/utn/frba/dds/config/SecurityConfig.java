@@ -11,15 +11,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+	private final JwtAuthenticationFilter jwtFilter;
 	
 	@Value("${allowed.origins}")
     private String allowedOrigins;
 	
-    private final JwtAuthenticationFilter jwtFilter;
+    
 
     public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
         this.jwtFilter = jwtFilter;
@@ -55,7 +57,7 @@ public class SecurityConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/public/**")
-                    .allowedOrigins("allowedOrigins.split(",")")
+                    .allowedOrigins(allowedOrigins.split(","))
                     .allowedMethods("POST", "GET", "PUT", "DELETE")
                     .allowCredentials(true);
             }
