@@ -1,0 +1,67 @@
+scalar Long
+
+type Query {
+  # Equivalente a POST /hechos
+  hechos(paginacion: PaginacionHechosInput!): HechosPage!
+
+  # Equivalente a GET /hechosU/{usuario}
+  hechosDeUsuario(usuarioId: ID!): [Hecho!]!
+
+  # Equivalente a GET /hechosRandom
+  hechosRandom(cantidad: Int = 100): [Hecho!]!
+
+  # Equivalente a GET /coleccionRandom
+  coleccionRandom(cantidad: Int = 10): [Coleccion!]!
+
+  # Equivalentes a GET /cantHechos, /cantColecciones
+  cantHechos: Long!
+  cantColecciones: Long!
+}
+
+
+input PaginacionHechosInput {
+  page: Int!
+  pageSize: Int!
+  handle: String
+  modoNavegacion: String
+  desde: String
+  hasta: String
+
+  catId: Long
+  catNombre: String
+  fuenteId: Long
+  fuenteNombre: String
+
+  ubicTxt: String
+  lat: Float
+  lon: Float
+  radioKm: Float
+}
+
+type HechosPage {
+  content: [Hecho!]!
+  totalElements: Long!
+}
+
+type Hecho {
+  id: ID!
+  titulo: String!
+  descripcion: String
+  fechaDelHecho: String
+  fechaCreacion: String
+  coordenada: Coordenada
+  categoria: String
+}
+
+type Coordenada {
+  latitud: Float
+  longitud: Float
+}
+
+# Ajustá estos campos a tu ColeccionOutputDTO real
+type Coleccion {
+  handle: String!
+  titulo: String
+  descripcion: String
+  algoritmo: String
+}
