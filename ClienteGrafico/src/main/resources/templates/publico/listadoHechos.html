@@ -1,6 +1,6 @@
 <html th:replace="~{layout/base :: html}">
 <th:block th:fragment="extraCss">
-    <link th:href="@{/css/common.css}" rel="stylesheet">
+    <link th:href="@{css/common.css}" rel="stylesheet">
 </th:block>
 
 <div th:fragment="contenido" class="container mt-5">
@@ -121,11 +121,10 @@
         <div th:each="hecho : ${hechosPage.content}" class="card mb-3 hecho-card"
              data-bs-toggle="modal" data-bs-target="#hechoModal"
              th:attr="data-id=${hecho.id},
-                  data-titulo=${hecho.titulo},
-                  data-descripcion=${hecho.descripcion},
-                  data-imagen=${hecho.imagenUrl},
-                  data-fecha-creacion='Creado: ' + ${#temporals.format(hecho.fechaCreacion, 'dd MMM yyyy')},
-                  data-fecha-hecho='Ocurrido: ' + ${#temporals.format(hecho.fechaDelHecho, 'dd MMM yyyy')}">     <div class="card-body">
+                      data-titulo=${hecho.titulo},
+                      data-descripcion=${hecho.descripcion},
+                      data-imagen=${hecho.imagenUrl}">
+            <div class="card-body">
                 <h5 th:text="${hecho.titulo}"></h5>
                 <p th:text="${hecho.descripcion}"></p>
 
@@ -138,7 +137,6 @@
 
                 <div class="d-flex justify-content-between align-items-center mt-2">
                     <small th:text="'Creado: ' + ${#temporals.format(hecho.fechaCreacion, 'dd MMM yyyy')}"></small>
-                    <small th:text="'Ocurrido: ' + ${#temporals.format(hecho.fechaDelHecho, 'dd MMM yyyy')}"></small>
                     <button type="button" class="button btn-eliminar"
                             th:attr="data-id=${hecho.id}"
                             data-bs-toggle="modal"
@@ -156,10 +154,6 @@
                 <div class="modal-header">
                     <h5 id="modalTitle" class="modal-title"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top text-muted px-3">
-                    <small id="modalFechaCreacion"></small>
-                    <small id="modalFechaHecho"></small>
                 </div>
                 <div class="modal-body">
                     <div id="modalImgContainer" class="text-center mb-3" style="display: none;">
@@ -239,26 +233,33 @@
 </div>
 
 <th:block th:fragment="extraJs">
-    <script th:src="@{/js/solicitud.js}"></script>
+    <script th:src="@{js/solicitud.js}"></script>
 
     <script th:inline="javascript">
         function irAPagina(numeroPagina) {
             const form = document.getElementById('filtrosForm');
             if (!form) return;
 
+            // 1. Actualizar el valor de la página
             const inputPage = document.getElementById('inputPage');
             if (inputPage) {
                 inputPage.value = numeroPagina;
                 inputPage.disabled = false;
             }
 
+            // 2. LIMPIEZA DE INPUTS VACÍOS (Crucial para que no envíe filtros vacíos)
+            // Recorremos los elementos y deshabilitamos los que no tienen valor
             Array.from(form.elements).forEach(el => {
                 if (!el.name) return;
+                // No deshabilitar campos estructurales u ocultos importantes
                 if (el.name === 'handle' || el.name === 'modo' || el.name === 'page') return;
+
                 if (el.value === '' || el.value === null) {
-                    el.disabled = true;
+                    el.disabled = true; // Esto evita que viajen en la URL
                 }
             });
+
+            // 3. Enviar formulario
             form.submit();
         }
 
@@ -305,10 +306,11 @@
                 });
             }
 
-            // 3. LIMPIEZA FORMULARIO
+            // 3. LIMPIEZA FORMULARIO (Evita parámetros vacíos en URL)
             const filtrosForm = document.getElementById('filtrosForm');
             if(filtrosForm){
                 filtrosForm.addEventListener('submit', function(e){
+                    // Sincronizar el input hidden de modo
                     const toggle = document.getElementById("toggleCheckbox");
                     if(toggle) document.getElementById("modoInput").value = toggle.checked ? "curado" : "irrestricto";
 
@@ -327,9 +329,11 @@
             if (toggle) {
                 toggle.addEventListener("change", function () {
                     const modo = this.checked ? "curado" : "irrestricto";
+                    // Actualizamos input oculto por si usan el botón Buscar después
                     const modoInput = document.getElementById("modoInput");
                     if(modoInput) modoInput.value = modo;
 
+                    // Recolectar valores actuales de los inputs para no perder el filtro al hacer switch
                     const desde = document.getElementById("inputDesde")?.value;
                     const hasta = document.getElementById("inputHasta")?.value;
                     const catVal = document.getElementById("inputCategoria")?.value;
@@ -354,7 +358,7 @@
                         ubicTxt: ubicVal || null
                     };
 
-                    fetch(`/public/listarHechos`, {
+                    fetch(`public/listarHechos`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
@@ -373,10 +377,6 @@
                             data.hechos.forEach(h => {
                                 const card = document.createElement("div");
                                 card.className = "card mb-3 hecho-card";
-
-                                const fechaC = new Date(h.fechaCreacion).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-                                const fechaH = new Date(h.fechaDelHecho).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-
                                 card.setAttribute("data-bs-toggle", "modal");
                                 card.setAttribute("data-bs-target", "#hechoModal");
                                 card.setAttribute("data-id", h.id);
@@ -384,27 +384,26 @@
                                 card.setAttribute("data-descripcion", h.descripcion);
                                 card.setAttribute("data-imagen", h.imagenUrl);
 
-                                card.setAttribute("data-fecha-creacion", "Creado: " + fechaC);
-                                card.setAttribute("data-fecha-hecho", "Ocurrido: " + fechaH);
-
                                 let imgHtml = (h.imagenUrl && h.imagenUrl !== 'null' && h.imagenUrl !== '') ?
                                     `<div class="mb-2"><img src="${h.imagenUrl}" loading="lazy" style="max-width:100%; border-radius:6px;"></div>` : '';
 
+                                const fecha = new Date(h.fechaCreacion).toLocaleDateString();
+
                                 card.innerHTML = `
-                            <div class="card-body">
-                                <h5>${h.titulo}</h5>
-                                <p>${h.descripcion}</p>
-                                ${imgHtml}
-                                <div class="d-flex justify-content-between mt-2">
-                                    <small>Creado: ${fechaC}</small>
-                                    <button type="button" class="button btn-eliminar"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#eliminarModal"
-                                            data-id="${h.id}">
-                                        Solicitar eliminación
-                                    </button>
-                                </div>
-                            </div>`;
+                                <div class="card-body">
+                                    <h5>${h.titulo}</h5>
+                                    <p>${h.descripcion}</p>
+                                    ${imgHtml}
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <small>Creado: ${fecha}</small>
+                                        <button type="button" class="button btn-eliminar"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#eliminarModal"
+                                                data-id="${h.id}">
+                                            Solicitar eliminación
+                                        </button>
+                                    </div>
+                                </div>`;
                                 cont.appendChild(card);
                             });
                         })
@@ -422,16 +421,8 @@
                     const descripcion = card.getAttribute('data-descripcion');
                     const imagenUrl = card.getAttribute('data-imagen');
 
-                    const fechaCreacion = card.getAttribute('data-fecha-creacion');
-                    const fechaHecho = card.getAttribute('data-fecha-hecho');
-
                     hechoModal.querySelector('#modalTitle').textContent = titulo;
                     hechoModal.querySelector('#modalDesc').textContent = descripcion;
-
-                    const elFechaCreacion = hechoModal.querySelector('#modalFechaCreacion');
-                    const elFechaHecho = hechoModal.querySelector('#modalFechaHecho');
-                    if(elFechaCreacion) elFechaCreacion.textContent = fechaCreacion || '';
-                    if(elFechaHecho) elFechaHecho.textContent = fechaHecho || '';
 
                     const img = hechoModal.querySelector('#modalImg');
                     const imgCont = hechoModal.querySelector('#modalImgContainer');
