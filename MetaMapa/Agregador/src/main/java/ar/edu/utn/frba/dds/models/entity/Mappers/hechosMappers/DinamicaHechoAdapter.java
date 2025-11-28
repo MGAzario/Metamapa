@@ -31,12 +31,13 @@ public class DinamicaHechoAdapter implements HechoAdapter {
                     h.setUsuarioId(dto.getUsuarioId());
                     h.setTitulo(dto.getTitulo());
                     h.setDescripcion(dto.getDescripcion());
-                    h.setCategoria(categoriaRepository.findByNombre(dto.getCategoria().getNombre()));
+                    h.setCategoria(categoriaRepository.findByNombre(dto.getCategoria().getNombre()).get());
                     if (dto.getCoordenada() != null) {
                         h.setCoordenada(new Coordenada(dto.getCoordenada().getLatitud(), dto.getCoordenada().getLongitud()));
                     }
                     h.setFechaDelHecho(dto.getFechaDelHecho());
                     h.agregarFuente(fuente);
+                    h.setImagenUrl(dto.getImagenUrl());
                     return h;
                 }).toList();
     }

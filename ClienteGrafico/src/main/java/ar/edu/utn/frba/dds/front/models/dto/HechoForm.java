@@ -13,6 +13,9 @@ public class HechoForm {
     private String titulo;
     private String categoria;
     private String ubicacion;
+    private String direccion;
+    private Double latitud;
+    private Double longitud;
     private LocalDate fechaDelHecho;
     private String descripcion;
     private String fuente;

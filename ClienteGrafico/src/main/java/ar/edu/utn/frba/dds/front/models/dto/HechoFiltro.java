@@ -10,13 +10,11 @@ import java.time.LocalDate;
 public class HechoFiltro {
     private LocalDate desde;
     private LocalDate hasta;
-    private Long catId;
-    private String catNombre;
-    private Long fuenteId;
-    private String fuenteNombre;
-    private String ubicTxt;
+    private String categoria; // Cambiado de Long catId a String
+    private Long fuenteId;    // Asumiendo que fuentes siguen siendo objetos con ID
     private Double lat;
     private Double lon;
     private Double radioKm;
+    private String ubicTxt;
 
 }

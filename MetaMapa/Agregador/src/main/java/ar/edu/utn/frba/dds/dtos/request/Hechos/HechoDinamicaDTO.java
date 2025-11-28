@@ -18,4 +18,5 @@ public class HechoDinamicaDTO{
     private String estadoRevision;
     private String tipoContenido;
     private Long usuarioId;
+    private String imagenUrl;
 }

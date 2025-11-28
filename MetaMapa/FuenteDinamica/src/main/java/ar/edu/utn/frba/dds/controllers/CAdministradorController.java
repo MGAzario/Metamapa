@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.dds.controllers;
 
-import ar.edu.utn.frba.dds.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.dtos.SugerenciaRequest;
 import ar.edu.utn.frba.dds.dtos.outputs.HechoOutputDto;
+import ar.edu.utn.frba.dds.dtos.outputs.HechosAceptadosDTO;
 import ar.edu.utn.frba.dds.models.entities.EstadoRevisionHecho;
 import ar.edu.utn.frba.dds.models.entities.Hecho;
-import ar.edu.utn.frba.dds.services.IAdministradorService;
-import ar.edu.utn.frba.dds.models.entities.Sugerencia;
-import java.time.LocalDateTime;
+import ar.edu.utn.frba.dds.Services.IAdministradorService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,33 +33,27 @@ public class CAdministradorController {
     return administradorService.listarTodos();
   }
 
+  @PutMapping("/revisar/{id}/ACEPTADO_CON_SUGERENCIA")
+  public ResponseEntity<String> aceptarConSugerencia(@PathVariable Long id, @RequestBody SugerenciaRequest request) {
+    administradorService.revisarConSugerencia(id, request);
+    return ResponseEntity.ok().build();
+  }
+
   @PutMapping("/revisar/{id}/{estado}")
-  public ResponseEntity<String> revisarHecho(
-      @PathVariable Long id,
-      @PathVariable String estado,
-      @RequestParam(required = false) String textoSugerencia,
-      @RequestParam(required = false) Long idSugerencia
-  ) {
+  public ResponseEntity<String> revisarHechoSinSugerencia(@PathVariable Long id, @PathVariable String estado) {
     Hecho hecho = administradorService.buscarHechoPorId(id);
     if (hecho == null) {
       return ResponseEntity.notFound().build();
     }
-    Sugerencia sugerencia = null;
-    EstadoRevisionHecho estadoEnum;
 
+    EstadoRevisionHecho estadoEnum;
     try {
       estadoEnum = EstadoRevisionHecho.valueOf(estado.toUpperCase());
-    } catch (IllegalArgumentException e) {
-      return ResponseEntity.badRequest().body("El estado '" + estado + "' no es válido.");
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().body("Estado inválido");
     }
-    if (estadoEnum == EstadoRevisionHecho.ACEPTADO_CON_SUGERENCIA) {
-      if (textoSugerencia == null || textoSugerencia.isEmpty() || idSugerencia == null) {
-        return ResponseEntity.badRequest().body("Debe proporcionarse un id y un texto para la sugerencia.");
-      }
 
-      sugerencia = new Sugerencia(idSugerencia, textoSugerencia, LocalDateTime.now(), null);
-    }
-    administradorService.revisarHecho(hecho, estadoEnum, sugerencia);
+    administradorService.revisarHecho(hecho, estadoEnum);
     return ResponseEntity.ok("Revisión completada.");
   }
 
@@ -68,5 +61,11 @@ public class CAdministradorController {
   public List<HechoOutputDto> hechosPendientes(){
     return administradorService.getHechosPendientes();
   }
+
+  @GetMapping("/aceptados")
+  public List<HechosAceptadosDTO> hechosAcepatdos() {
+      List<HechosAceptadosDTO> hechosAceptadosDTOS = administradorService.getHechosAceptados();
+      System.out.println(hechosAceptadosDTOS);
+      return hechosAceptadosDTOS; }
 }
 

@@ -1,33 +1,39 @@
 package ar.edu.utn.frba.dds.Services.impl;
 
-import ar.edu.utn.frba.dds.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.dtos.SugerenciaRequest;
 import ar.edu.utn.frba.dds.dtos.mappers.HechoMapper;
 import ar.edu.utn.frba.dds.dtos.outputs.HechoOutputDto;
-import ar.edu.utn.frba.dds.services.IAdministradorService;
+import ar.edu.utn.frba.dds.dtos.outputs.HechosAceptadosDTO;
+import ar.edu.utn.frba.dds.models.entities.EstadoSugerencia;
+import ar.edu.utn.frba.dds.models.repositories.IAdministradorRepository;
+import ar.edu.utn.frba.dds.Services.IAdministradorService;
 import ar.edu.utn.frba.dds.models.entities.Administrador;
 import ar.edu.utn.frba.dds.models.entities.EstadoRevisionHecho;
 import ar.edu.utn.frba.dds.models.entities.Hecho;
 import ar.edu.utn.frba.dds.models.entities.Sugerencia;
 import ar.edu.utn.frba.dds.models.repositories.IHechosDinRepository;
 
+import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CAdministradorService implements IAdministradorService {
   private static final Logger logger = LoggerFactory.getLogger(CAdministradorService.class);
-  @Autowired
   private final IHechosDinRepository repo;
-  @Autowired
-  private HechoMapper hechoMapper;
+  private final IAdministradorRepository adminRepo;
+  private final HechoMapper hechoMapper;
 
-  public CAdministradorService(IHechosDinRepository repo) {this.repo = repo;}
+  public CAdministradorService(IHechosDinRepository repo, IAdministradorRepository adminRepo, HechoMapper hechoMapper) {
+    this.repo = repo;
+    this.adminRepo = adminRepo;
+    this.hechoMapper = hechoMapper;
+  }
 
   @Override
   public HechoOutputDto buscarPorId(Long id) {
@@ -58,17 +64,49 @@ public class CAdministradorService implements IAdministradorService {
     return new Sugerencia(id, texto, LocalDateTime.now(), autor);
   }
 
+  // aceptar/rechazar
   @Override
-  public void revisarHecho(Hecho hecho, EstadoRevisionHecho nuevoEstado, Sugerencia sugerencia) {
-    if (!validarSugerencia(nuevoEstado, sugerencia)) {
-      return;
+  public void revisarHecho(Hecho hecho, EstadoRevisionHecho estado) {
+      if (estado == EstadoRevisionHecho.RECHAZADO) {
+          repo.deleteById(hecho.getId());
+          return;
+      }
+      hecho.setEstadoRevision(estado);
+      repo.save(hecho);
+  }
+
+
+  @Override
+  @Transactional
+  public void revisarConSugerencia(Long id, SugerenciaRequest request) {
+    Hecho hecho = buscarHechoPorId(id);
+    if (hecho == null) {
+      throw new RuntimeException("Hecho no encontrado con ID: " + id);
     }
-    hecho.revisar(nuevoEstado);
-    if (nuevoEstado == EstadoRevisionHecho.ACEPTADO_CON_SUGERENCIA) {
-      hecho.agregarSugerencia(sugerencia);
+
+    if (request.getTexto() == null || request.getTexto().trim().isEmpty()) {
+      throw new IllegalArgumentException("El texto de la sugerencia es obligatorio.");
     }
+
+    String username = SecurityContextHolder.getContext().getAuthentication().getName();
+    Administrador autor = adminRepo.findByUsername(username)
+        .orElseThrow(() ->
+            new RuntimeException("No se encontró un administrador con el username: " + username));
+
+    Sugerencia sugerencia = new Sugerencia();
+    sugerencia.setTexto(request.getTexto());
+    sugerencia.setFecha(LocalDateTime.now());
+    sugerencia.setAutor(autor);
+    sugerencia.setEstado(EstadoSugerencia.ACEPTADA);
+
+    hecho.agregarSugerencia(sugerencia);
+
+    hecho.setEstadoRevision(EstadoRevisionHecho.ACEPTADO_CON_SUGERENCIA);
+
     repo.save(hecho);
   }
+
+
   @Override
   public List<HechoOutputDto> getHechosPendientes(){
     List<Hecho> hechos = repo.findByEstadoRevision(EstadoRevisionHecho.PENDIENTE);
@@ -79,12 +117,13 @@ public class CAdministradorService implements IAdministradorService {
     return hechosPendientes;
   }
 
-  private boolean validarSugerencia(EstadoRevisionHecho nuevoEstado, Sugerencia sugerencia) {
-    if (nuevoEstado == EstadoRevisionHecho.ACEPTADO_CON_SUGERENCIA &&
-        (sugerencia == null || sugerencia.getTexto() == null || sugerencia.getTexto().isEmpty())) {
-      logger.error("Debe proporcionarse una sugerencia si se acepta con cambios.");
-      return false;
+  @Override
+  public List<HechosAceptadosDTO> getHechosAceptados(){
+    List<Hecho> hechos = repo.findByEstadoRevision(EstadoRevisionHecho.ACEPTADO);
+    List<HechosAceptadosDTO> hechosAceptados = new ArrayList<>();
+    for (Hecho hecho : hechos) {
+      hechosAceptados.add(hechoMapper.aceptadosToDto(hecho));
     }
-    return true;
+    return hechosAceptados;
   }
 }

@@ -8,6 +8,8 @@ import ar.edu.utn.frba.dds.models.entity.Mappers.ColeccionMapper;
 import ar.edu.utn.frba.dds.models.entity.Mappers.HechoOutputMapper;
 import ar.edu.utn.frba.dds.dtos.request.ColeccionForm;
 import ar.edu.utn.frba.dds.dtos.request.CriterioSeleccionado;
+import ar.edu.utn.frba.dds.models.entity.consenso.IConsenso;
+import ar.edu.utn.frba.dds.models.entity.consenso.impl.AlgoritmosFactory;
 import ar.edu.utn.frba.dds.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.models.entity.consenso.AlgoConsenso;
 import ar.edu.utn.frba.dds.dtos.request.FiltroHechosDTO;
@@ -29,6 +31,8 @@ import java.util.*;
 
 import ar.edu.utn.frba.dds.models.entity.criterios.CriteriosFactory;
 import ar.edu.utn.frba.dds.utils.JwtUtil;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -53,6 +57,8 @@ public class ColeccionesService implements IColeccionesService {
     private final IColeccionesRepository coleccionRepository;
     private final IFuenteRepository fuenteRepository;
     private JwtUtil jwtUtil;
+    @Autowired
+    private AlgoritmosFactory algoritmosFactory;
 
     private final ColeccionMapper coleccionMapper;
     private final CriteriosApplier criteriosApplier;
@@ -65,41 +71,53 @@ public class ColeccionesService implements IColeccionesService {
         System.out.println(dto);
         Coleccion coleccion = new Coleccion();
 
+        // 1. Seteos Básicos
         coleccion.setHandle(String.valueOf(UUID.randomUUID()));
         coleccion.setTitulo(dto.getTitulo());
         coleccion.setDescripcion(dto.getDescripcion());
-        coleccion.setAlgoConsenso(AlgoConsenso.fromString(dto.getAlgoritmoConsenso()));
-        //coleccion.setCreadoPor(dto.get());
-        // TODO usar logica de get username de la auth
-        // SETEAR FUENTES
-        List<Long> idFuentes = dto.getFuentes();
-        if (idFuentes != null && !idFuentes.isEmpty()) {
-            for (Long idFuente : idFuentes) {
-                Fuente fuente = fuenteRepository.findById(idFuente).orElse(null);
-                if (fuente != null) {
-                    coleccion.addFuente(fuente);
-                }
+        // Parseo seguro del Enum
+        if (dto.getAlgoritmoConsenso() != null) {
+            coleccion.setAlgoritmoConsenso(AlgoConsenso.fromString(dto.getAlgoritmoConsenso()));
+        }
+
+        // 2. SETEAR FUENTES (Optimizado)
+        // En lugar de un for con findById uno por uno, traemos todas juntas
+        List<Fuente> fuentesSeleccionadas = new ArrayList<>();
+        if (dto.getFuentes() != null && !dto.getFuentes().isEmpty()) {
+            fuentesSeleccionadas = fuenteRepository.findAllById(dto.getFuentes());
+            coleccion.setFuentes(fuentesSeleccionadas);
+        }
+
+        // 3. SETEAR CRITERIOS
+        List<CriterioSeleccionado> criteriosForm = dto.getCriteriosSeleccionados();
+        if (criteriosForm != null) {
+            for (CriterioSeleccionado criterioDto : criteriosForm) {
+                ColeccionCriterio criterioEntity = criteriosFactory.crearCriterio(criterioDto);
+                criterioEntity.setColeccion(coleccion);
+                coleccion.addCriterio(criterioEntity);
             }
         }
 
-        //coleccion.setAlgoConsenso(null);
+        // ---------------------------------------------------------------
+        // 4. LA MAGIA: OBTENER HECHOS (El cambio importante)
+        // ---------------------------------------------------------------
 
-        //SETEAR CRITERIOS
-        List<CriterioSeleccionado> criterios = dto.getCriteriosSeleccionados();
-        for (CriterioSeleccionado criterio : criterios) {
-            ColeccionCriterio coleccionCriterio = criteriosFactory.crearCriterio(criterio);
-            coleccionCriterio.setColeccion(coleccion);
-            coleccion.addCriterio(coleccionCriterio);
+        if (!fuentesSeleccionadas.isEmpty()) {
+            // ERROR ANTERIOR: fuente.getHechos() -> Esto explotaba memoria y ya no existe la lista.
+
+            // SOLUCIÓN NUEVA: "Repositorio, dame los hechos que pertenezcan a alguna de estas fuentes"
+            // Esto hace una sola consulta SQL optimizada.
+            List<Hecho> hechosCandidatos = hechosRepository.findDistinctByFuentesIn(fuentesSeleccionadas);
+
+            System.out.println("Hechos candidatos encontrados: " + hechosCandidatos.size());
+
+            // Ahora delegamos a tu lógica de dominio que filtra por fecha, keyword, etc.
+            coleccion.agregarHechosQueCumplen(hechosCandidatos);
         }
-        List<Fuente> fuentes = coleccion.getFuentes();
-        System.out.println(fuentes);
-        for (Fuente fuente : fuentes) {
-            List<Hecho> hechos = fuente.getHechos();
-            System.out.println("Hechos " + hechos.size());
-            coleccion.agregarHechosQueCumplen(hechos);
-        }
-        System.out.println("Hechos en la coleccion: " + coleccion.getHechosColeccion());
+
+        System.out.println("Hechos finales en la coleccion: " + coleccion.getHechosColeccion().size());
         coleccionRepository.save(coleccion);
+
         return ColeccionMapper.toDTO(coleccion);
     }
 
@@ -147,7 +165,7 @@ public class ColeccionesService implements IColeccionesService {
         Coleccion coleccion = coleccionRepository.findByHandle(coleccionForm.getHandle());
         coleccion.setTitulo(coleccionForm.getTitulo());
         coleccion.setDescripcion(coleccionForm.getDescripcion());
-        coleccion.setAlgoConsenso(AlgoConsenso.fromString(coleccionForm.getAlgoritmoConsenso()));
+        coleccion.setAlgoritmoConsenso(AlgoConsenso.fromString(coleccionForm.getAlgoritmoConsenso()));
 
         for (Long idFuente : coleccionForm.getFuentes()){
             Fuente fuente = fuenteRepository.findById(idFuente).orElse(null);
@@ -167,62 +185,98 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     public HechosPageResponse obtenerHechos(PaginacionRequest r) {
-        boolean curado = "curado".equalsIgnoreCase(r.getModoNavegacion());
-        Pageable p = PageRequest.of(r.getPage(), r.getPageSize(),
-                Sort.by(Sort.Direction.DESC, "fechaDelHecho","id"));
 
-        Page<Hecho> page = hechosRepository.buscarFiltrado(
-                r.getHandle(), curado,
+        // 1. OBTENER LA CONFIGURACIÓN REAL DE LA COLECCIÓN
+        // Buscamos la entidad que representa al dueño del 'handle' para saber qué algoritmo eligió
+        Coleccion coleccion = coleccionRepository.findByHandle(r.getHandle());
+
+        // 2. DETERMINAR EL ALGORITMO A USAR
+        AlgoConsenso tipoAlgoritmo;
+
+        if ("curado".equalsIgnoreCase(r.getModoNavegacion())) {
+            // CLAVE: Usamos el algoritmo que el usuario configuró para esta colección
+            // Asumo que tu entidad Coleccion tiene un getter getAlgoritmo() que devuelve el Enum AlgoConsenso
+            tipoAlgoritmo = coleccion.getAlgoritmoConsenso();
+        } else {
+            // Si es irrestricto, forzamos a que no use ninguno (pasan todos)
+            tipoAlgoritmo = AlgoConsenso.NINGUNO;
+        }
+
+        // 3. OBTENER LA ESTRATEGIA DESDE LA FACTORY
+        IConsenso estrategia = algoritmosFactory.crear(tipoAlgoritmo);
+
+        // 4. TRAER TODOS LOS CANDIDATOS DE BASE DE DATOS
+        // Usamos un tamaño de página muy grande para simular "traer todo" y filtrar en memoria.
+        // Pasamos 'false' en el parámetro 'curado' de la query SQL para que NO filtre nada por SQL
+        // y deje que la estrategia de Java decida.
+        Pageable traerTodo = PageRequest.of(0, 10000, Sort.by(Sort.Direction.DESC, "fechaCreacion", "id"));
+
+        Page<Hecho> pageBD = hechosRepository.buscarFiltrado(
+                r.getHandle(),
+                false,
                 r.getDesde(), r.getHasta(),
                 r.getCatId(), r.getCatNombre(),
                 r.getFuenteId(), r.getFuenteNombre(),
                 r.getUbicTxt(),
                 r.getLat(), r.getLon(), r.getRadioKm(),
-                p
+                traerTodo
         );
 
-        List<HechoOutputDTO> content = page.getContent().stream()
-                .map(hechoMapper::toDto).toList();
+        List<Hecho> hechosCandidatos = pageBD.getContent();
 
-        return new HechosPageResponse(content, (int) page.getTotalElements());
+        // 5. APLICAR ESTRATEGIA EN MEMORIA
+        // Aquí es donde 'estrategia' puede ser MayoriaAbsoluta, Simple, Multiples, etc.
+        // dependiendo de lo que recuperamos en el paso 1.
+        List<Hecho> hechosFiltrados = estrategia.aplicar(hechosCandidatos);
+
+        // 6. PAGINACIÓN MANUAL EN MEMORIA
+        // Como filtramos la lista original, el tamaño cambió, así que calculamos la "sublista"
+        // que corresponde a la página solicitada por el frontend.
+        int totalElements = hechosFiltrados.size();
+        int pageSize = r.getPageSize();
+        int pageNumber = r.getPage();
+
+        int start = pageNumber * pageSize;
+        int end = Math.min(start + pageSize, totalElements);
+
+        List<Hecho> listaPaginada;
+
+        if (start >= totalElements) {
+            listaPaginada = new ArrayList<>();
+        } else {
+            listaPaginada = hechosFiltrados.subList(start, end);
+        }
+
+        // 7. MAPEO Y RETORNO
+        List<HechoOutputDTO> content = listaPaginada.stream()
+                .map(hechoMapper::toDto)
+                .collect(Collectors.toList());
+
+        return new HechosPageResponse(content, totalElements);
     }
 
 
     public List<HechoDTO> obtenerHechosRandom(int cantidad) {
-        // Obtener todos los hechos de todas las colecciones
-        List<Hecho> todosLosHechos = new ArrayList<>();
+        // 1. La DB nos da exactamente 'cantidad' hechos aleatorios de CUALQUIER fuente
+        List<Hecho> hechosSeleccionados = hechosRepository.findRandomHechos(cantidad);
 
-        // Suponiendo que tenés acceso a todas las colecciones
-        Optional<Fuente> estatica = fuenteRepository.findByNombre("estatica");
-        if (estatica.isPresent()) {
-            todosLosHechos =  estatica.get().getHechos();
-        }
-
-        if (todosLosHechos.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        // Mezclar los hechos para randomizar
-        Collections.shuffle(todosLosHechos);
-
-        // Limitar la cantidad a devolver
-        List<Hecho> hechosSeleccionados = todosLosHechos.stream()
-            .limit(cantidad)
-            .toList();
-
+        // 2. Usamos el Mapper para convertir a DTO (Reutiliza código)
+        // Suponiendo que tienes inyectado HechoMapper hechosMapper;
         List<HechoDTO> respuesta = new ArrayList<>();
 
-        for (Hecho hecho : hechosSeleccionados) {
+        for (Hecho h : hechosSeleccionados) {
             HechoDTO dto = new HechoDTO();
-            dto.setTitulo(hecho.getTitulo());
-            dto.setDescripcion(hecho.getDescripcion());
-            dto.setCategoria(hecho.getCategoria().getNombre());
-            dto.setLatitud(hecho.getCoordenada().getLatitud());
-            dto.setLongitud(hecho.getCoordenada().getLongitud());
+            dto.setTitulo(h.getTitulo());
+            dto.setDescripcion(h.getDescripcion());
+            if(h.getCategoria() != null) dto.setCategoria(h.getCategoria().getNombre());
+            if(h.getCoordenada() != null) {
+                dto.setLatitud(h.getCoordenada().getLatitud());
+                dto.setLongitud(h.getCoordenada().getLongitud());
+            }
             respuesta.add(dto);
+
         }
 
-        // Mapear a DTO
         return respuesta;
     }
 
@@ -269,7 +323,7 @@ public class ColeccionesService implements IColeccionesService {
     @Override
     public ColeccionOutputDTO cambiarAlgoritmo(String handle, String algoritmo) {
         Coleccion coleccion = requireColeccion(handle);
-        //coleccion.setAlgoConsenso(AlgoConsenso.fromString(algoritmo));
+        coleccion.setAlgoritmoConsenso(AlgoConsenso.fromString(algoritmo));
         coleccionRepository.save(coleccion);
         return ColeccionMapper.toDTO(coleccion);
     }
@@ -352,8 +406,8 @@ public class ColeccionesService implements IColeccionesService {
             dto.setTitulo(coleccion.getTitulo());
             dto.setDescripcion(coleccion.getDescripcion());
             dto.setHandle(coleccion.getHandle());
-            if(coleccion.getAlgoConsenso()!=null){
-                dto.setAlgoritmo(coleccion.getAlgoConsenso().name());
+            if(coleccion.getAlgoritmoConsenso()!=null){
+                dto.setAlgoritmoConsenso(coleccion.getAlgoritmoConsenso().name());
             }
             respuesta.add(dto);
         }

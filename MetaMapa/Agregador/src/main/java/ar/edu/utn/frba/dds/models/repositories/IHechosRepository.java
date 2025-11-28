@@ -8,18 +8,30 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Repository
 public interface IHechosRepository extends JpaRepository<Hecho, Long> {
   List<Hecho> findAllByFuentes(Fuente fuente, Sort sort);
   List<Hecho> findHechosByUsuarioId(Long userid, Sort sort);
-  Hecho findByTitulo(String titulo);
+  List<Hecho> findByTitulo(String titulo);
+  Page<Hecho> findDistinctByFuentes_NombreIn(List<String> nombresFuentes, Pageable pageable);
+  List<Hecho> findByTituloIn(Collection<String> titulos);
+  List<Hecho> findDistinctByFuentesIn(List<Fuente> fuentes);
+
+  @Query("SELECT DISTINCT h FROM Hecho h LEFT JOIN FETCH h.fuentes WHERE h.titulo IN :titulos")
+  List<Hecho> findByTituloInWithFuentes(@Param("titulos") Collection<String> titulos);
+
+
+  @Query(value = "SELECT * FROM hecho ORDER BY RAND() LIMIT :cantidad", nativeQuery = true)
+  List<Hecho> findRandomHechos(@Param("cantidad") int cantidad);
 
   @Query("""
   SELECT DISTINCT h FROM Hecho h

@@ -13,7 +13,7 @@ public class PaginacionRequest {
     private LocalDate desde;
     private LocalDate hasta;
     private Long catId;
-    private String catSlug;
+    private String catNombre;
     private Long fuenteId;
     private String fuenteNombre;
     private String ubicTxt;

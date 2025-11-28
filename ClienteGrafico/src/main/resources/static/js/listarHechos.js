@@ -1,97 +1,170 @@
 document.addEventListener("DOMContentLoaded", function () {
+
+    // =========================================================
+    // 1. INICIALIZACIÓN DE SELECT2
+    // =========================================================
+    if (typeof $ !== 'undefined' && $('.select2-simple').length > 0) {
+        $('.select2-simple').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Seleccione una opción',
+            allowClear: true
+        });
+    }
+
+    // =========================================================
+    // 2. GEOLOCALIZACIÓN ("CERCA DE MÍ")
+    // =========================================================
+    const btnGeo = document.getElementById('btnGeo');
+    const inputLat = document.getElementById('inputLat');
+    const inputLon = document.getElementById('inputLon');
+    const inputRadio = document.getElementById('inputRadio');
+    const geoStatus = document.getElementById('geoStatus');
+
+    if (btnGeo) {
+        btnGeo.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                alert("Tu navegador no soporta geolocalización.");
+                return;
+            }
+            btnGeo.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando...';
+            btnGeo.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    inputLat.value = position.coords.latitude.toFixed(6);
+                    inputLon.value = position.coords.longitude.toFixed(6);
+                    if (!inputRadio.value) inputRadio.value = 10;
+
+                    btnGeo.innerHTML = '<i class="fas fa-check"></i> Ubicación fijada';
+                    btnGeo.classList.remove('btn-outline-primary');
+                    btnGeo.classList.add('btn-success');
+                    btnGeo.disabled = false;
+                    if(geoStatus) geoStatus.innerText = "Coordenadas detectadas correctamente.";
+                },
+                (error) => {
+                    console.error(error);
+                    btnGeo.innerHTML = '<i class="fas fa-times"></i> Error';
+                    btnGeo.classList.remove('btn-outline-primary');
+                    btnGeo.classList.add('btn-danger');
+                    btnGeo.disabled = false;
+                    let msg = "No se pudo obtener ubicación.";
+                    if (error.code === 1) msg = "Permiso denegado.";
+                    if(geoStatus) geoStatus.innerText = msg;
+                }
+            );
+        });
+    }
+
+    // =========================================================
+    // 3. LIMPIEZA DEL FORMULARIO (NUEVO: Agregado para URL limpia)
+    // =========================================================
+    const filtrosForm = document.getElementById('filtrosForm');
+    if(filtrosForm){
+        filtrosForm.addEventListener('submit', function(e){
+            Array.from(filtrosForm.elements).forEach(el => {
+                if (!el.name) return;
+                if (el.type === 'hidden' && el.name === 'page') return;
+                // Deshabilita inputs vacíos para que no viajen en la URL
+                if (el.value === '' || el.value === null) el.disabled = true;
+            });
+        });
+    }
+
+    // =========================================================
+    // 4. LÓGICA DEL MODAL DE DETALLE
+    // =========================================================
     const hechoModal = document.getElementById('hechoModal');
-    const toggleCheckbox = document.getElementById("toggleCheckbox");
-    const handle = new URLSearchParams(window.location.search).get("handle");
-
-
     if (hechoModal) {
-        // Escucha el evento 'show.bs.modal' de Bootstrap
         hechoModal.addEventListener('show.bs.modal', function (event) {
-            // Elemento que disparó el modal (la tarjeta 'hecho-card')
             const cardElement = event.relatedTarget;
-
-            // Extraer los datos de los atributos 'data-'
             const id = cardElement.getAttribute('data-id');
             const titulo = cardElement.getAttribute('data-titulo');
             const descripcion = cardElement.getAttribute('data-descripcion');
+            const imagenUrl = cardElement.getAttribute('data-imagen');
 
-            // Actualizar el contenido del modal
-            const modalTitleElement = hechoModal.querySelector('#modalTitle');
-            const modalDescElement = hechoModal.querySelector('#modalDesc');
+            hechoModal.querySelector('#modalTitle').textContent = titulo;
+            hechoModal.querySelector('#modalDesc').textContent = descripcion;
 
-            if (modalTitleElement) {
-                modalTitleElement.textContent = titulo;
+            const img = hechoModal.querySelector('#modalImg');
+            const imgCont = hechoModal.querySelector('#modalImgContainer');
+
+            if (img && imgCont) {
+                if (imagenUrl && imagenUrl !== 'null' && imagenUrl.trim() !== '') {
+                    img.src = imagenUrl; imgCont.style.display = 'block';
+                } else {
+                    img.src = ''; imgCont.style.display = 'none';
+                }
             }
-
-            if (modalDescElement) {
-                modalDescElement.textContent = descripcion;
-            }
-
-            // (Opcional) Guardar el ID en el modal si se necesita para otras acciones
             hechoModal.setAttribute('data-current-id', id);
         });
     }
 
-    toggleCheckbox.addEventListener("change", function () {
-        const nuevoModo = this.checked ? "curado" : "irrestricto";
+    // =========================================================
+    // 5. LÓGICA DEL TOGGLE / AJAX
+    // =========================================================
+    const toggleCheckbox = document.getElementById("toggleCheckbox");
+    const handle = new URLSearchParams(window.location.search).get("handle");
 
-        fetch(`/public/listarHechos`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                handle: handle,
-                page: 0,
-                pageSize: 10,
-                modoNavegacion: nuevoModo
+    if (toggleCheckbox) {
+        toggleCheckbox.addEventListener("change", function () {
+            const nuevoModo = this.checked ? "curado" : "irrestricto";
+
+            fetch(`/public/listarHechos`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    handle: handle,
+                    page: 0,
+                    pageSize: 10,
+                    modoNavegacion: nuevoModo
+                })
             })
-        })
-            .then(res => res.json())
-            .then(data => {
-                const contenedor = document.querySelector(".container .mb-3");
-                if (!contenedor) return;
+                .then(res => res.json())
+                .then(data => {
+                    let contenedor = document.getElementById("contenedorHechos");
+                    if (!contenedor) contenedor = document.querySelector(".hecho-card").parentElement;
+                    if (!contenedor) return;
 
-                // limpiar el listado actual
-                contenedor.innerHTML = "";
+                    contenedor.innerHTML = "";
 
-                // agregar cada hecho recibido
-                data.hechos.forEach(hecho => {
-                    const card = document.createElement("div");
-                    card.className = "card mb-3 hecho-card";
-                    card.setAttribute("data-bs-toggle", "modal");
-                    card.setAttribute("data-bs-target", "#hechoModal");
-                    card.setAttribute("data-id", hecho.id);
-                    card.setAttribute("data-titulo", hecho.titulo);
-                    card.setAttribute("data-descripcion", hecho.descripcion);
+                    data.hechos.forEach(hecho => {
+                        const card = document.createElement("div");
+                        card.className = "card mb-3 hecho-card";
+                        card.setAttribute("data-bs-toggle", "modal");
+                        card.setAttribute("data-bs-target", "#hechoModal");
+                        card.setAttribute("data-id", hecho.id);
+                        card.setAttribute("data-titulo", hecho.titulo);
+                        card.setAttribute("data-descripcion", hecho.descripcion);
+                        card.setAttribute("data-imagen", hecho.imagenUrl);
 
-                    card.innerHTML = `
-            <div class="card-body">
-                <h5>${hecho.titulo}</h5>
-                <p>${hecho.descripcion}</p>
-                <button type="button" class="button btn-eliminar"
-                        data-bs-toggle="modal"
-                        data-bs-target="#eliminarModal"
-                        data-id="${hecho.id}">
-                    Solicitar eliminación
-                </button>
-            </div>
-        `;
-                    contenedor.appendChild(card);
-                });
+                        let imagenHtml = '';
+                        if (hecho.imagenUrl && hecho.imagenUrl !== 'null' && hecho.imagenUrl !== '') {
+                            imagenHtml = `<div class="mb-2"><img src="${hecho.imagenUrl}" alt="${hecho.titulo}" loading="lazy" style="max-width:100%; height:auto; border-radius:6px;"></div>`;
+                        }
 
-                // Reasociar eventos para los botones de eliminación y modales
-                asociarEventosHechos();
-            })
-            .catch(err => console.error(err));
-    });
-});
+                        const fecha = new Date(hecho.fechaCreacion).toLocaleDateString();
 
-function asociarEventosHechos() {
-    document.querySelectorAll('.hecho-card').forEach(card => {
-        card.addEventListener('click', (event) => {
-            const titulo = card.dataset.titulo;
-            const descripcion = card.dataset.descripcion;
-            document.getElementById('modalTitle').textContent = titulo;
-            document.getElementById('modalDesc').textContent = descripcion;
+                        card.innerHTML = `
+                        <div class="card-body">
+                            <h5>${hecho.titulo}</h5>
+                            <p>${hecho.descripcion}</p>
+                            ${imagenHtml}
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small>Creado: ${fecha}</small>
+                                <button type="button" class="button btn-eliminar"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#eliminarModal"
+                                        data-id="${hecho.id}">
+                                    Solicitar eliminación
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                        contenedor.appendChild(card);
+                    });
+                })
+                .catch(err => console.error(err));
         });
-    });
-}
+    }
+});

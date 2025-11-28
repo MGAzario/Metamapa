@@ -23,6 +23,7 @@ public class HechoDTO { //TODO chequear que datos van y cuales no (como manejar 
     private Long contribuyente;
     private String nombreArchivo;
     private byte[] archivo;
+    private SugerenciaResponse sugerencia;
 
     public boolean isReciente() {
         if (this.fechaCreacion == null) return false;

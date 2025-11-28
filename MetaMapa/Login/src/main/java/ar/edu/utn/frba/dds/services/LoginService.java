@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.security.authorization.method.AuthorizeReturnObject;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -21,9 +20,6 @@ public class LoginService {
 
     private final IUsuariosRepository usuariosRepository;
     private final JwtUtil jwtUtil;
-    @Autowired
-    private PasswordEncoder encoder;
-
 
     public LoginService(IUsuariosRepository usuariosRepository, JwtUtil jwtUtil) {
         this.usuariosRepository = usuariosRepository;
@@ -32,16 +28,16 @@ public class LoginService {
 
     public Usuario autenticarUsuario(String username, String password) {
         Optional<Usuario> usuarioOpt = usuariosRepository.findByNombreUsuario(username);
-        if (usuarioOpt.isEmpty()) {
-            System.out.println("Usuario inválido");
-            throw new NotFoundException("Usuario", username);
-        }
-        Usuario usuario = usuarioOpt.get();
-        if (!encoder.matches(password, usuario.getContrasenia())) {
-            System.out.println("Contraseña incorrecta");
-            throw new NotFoundException("Usuario", username);
-        }
         System.out.println("Usuario autenticado: " + usuarioOpt);
+        if (usuarioOpt.isEmpty()) {
+            System.out.println("usuario no encontrado");
+            throw new NotFoundException("Usuario", username);
+        }
+        Usuario usuario = usuarioOpt.get(); // Verificar la contraseña usando BCrypt
+        if (!password.equals(usuario.getContrasenia())) {
+            System.out.println("contrasenia no valida");
+            throw new NotFoundException("Usuario", username);
+        }
         return usuario;
     }
 

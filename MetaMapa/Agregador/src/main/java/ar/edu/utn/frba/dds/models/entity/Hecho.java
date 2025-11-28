@@ -21,7 +21,12 @@ public class Hecho {
   @Column(name = "externa_id", length = 191)
   private String externaId;
 
-  @ManyToMany(mappedBy = "hechos")
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "fuente_hecho",
+            joinColumns = @JoinColumn(name = "id_hecho"),
+            inverseJoinColumns = @JoinColumn(name = "id_fuente")
+    )
   private List<Fuente> fuentes = new ArrayList<>();
 
   @Column(name = "titulo", length=255)
@@ -36,6 +41,9 @@ public class Hecho {
 
   @Column(name = "lugar")
   private String lugar;
+
+    @Column(name = "imagenUrl")
+    private String imagenUrl;
 
   @Embedded
   @AttributeOverrides({

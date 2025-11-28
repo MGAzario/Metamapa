@@ -108,3 +108,40 @@ h2 {
     line-height: 1.4;
 }
 
+.card {
+    position: relative; /* necesario para que absolute funcione */
+}
+
+.btnSugerenciaEditar i {
+    font-size: 20px;
+    color: black;
+}
+
+.btnSugerenciaEditar:hover {
+    background: #fff;
+    border: 2px solid #ffc107;
+    color: #ffc107;
+}
+
+.warning-icon {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0;
+    line-height: 1;
+    border: none;
+    background: transparent;
+    z-index: 1000;
+}
+
+.warning-icon i {
+    font-size: 18px;
+    color: #ffc107;
+}
+
+.card {
+    position: relative;
+    z-index: 1;
+}
+
+

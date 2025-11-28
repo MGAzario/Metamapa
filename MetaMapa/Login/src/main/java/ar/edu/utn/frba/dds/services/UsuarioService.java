@@ -8,7 +8,6 @@ import ar.edu.utn.frba.dds.models.entities.Usuario;
 import ar.edu.utn.frba.dds.models.repositories.IUsuariosRepository;
 import java.util.NoSuchElementException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -17,8 +16,6 @@ import java.util.Optional;
 public class UsuarioService {
     @Autowired
     IUsuariosRepository usuarioRepository;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
 
     public UsuarioDTO crearUsuario(UsuarioDTO usuarioDTO){
         validarDatosBasicos(usuarioDTO);
@@ -79,8 +76,7 @@ public class UsuarioService {
     private Usuario convertirDTOAEntity(UsuarioDTO usuarioDTO) {
         Usuario usuario = new Usuario();
         usuario.setNombreUsuario(usuarioDTO.getUsuario().trim());
-        String hash = passwordEncoder.encode(usuarioDTO.getContrasenia().trim());
-        usuario.setContrasenia(hash);
+        usuario.setContrasenia(usuarioDTO.getContrasenia());
         usuario.setCorreo(usuarioDTO.getMail());
         usuario.setNombre(usuarioDTO.getNombre().trim());
         usuario.setTelefono(usuarioDTO.getTelefono().trim());

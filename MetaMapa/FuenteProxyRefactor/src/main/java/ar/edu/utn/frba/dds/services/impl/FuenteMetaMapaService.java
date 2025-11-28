@@ -19,48 +19,6 @@ public class FuenteMetaMapaService {
         this.fuente.setNombre("MetaMapa");
     }
 
-    @PostConstruct //PROVISORIO, para probar que funcionen los GET y POST
-    private void inicializarDatosDePrueba() {
-        Categoria categoriaIncendios = new Categoria();
-        categoriaIncendios.setId(1L);
-        categoriaIncendios.setNombre("Incendios Forestales");
-
-        Categoria categoriaTsunami = new Categoria();
-        categoriaTsunami.setId(2L);
-        categoriaTsunami.setNombre("Tsunami");
-
-        Hecho hecho1 = new Hecho();
-        hecho1.setId(101L);
-        hecho1.setTitulo("Incendio");
-        hecho1.setDescripcion("Se incencio una fabrica.");
-        hecho1.setLatitud(-34.568);
-        hecho1.setLongitud(-58.455);
-        hecho1.setFechaDelHecho(LocalDate.of(2025, 9, 1));
-        hecho1.setFechaCreacion(LocalDateTime.of(2025, 9, 1, 10, 0));
-        hecho1.setCategorias(Set.of(categoriaIncendios));
-
-        Hecho hecho2 = new Hecho();
-        hecho2.setId(102L);
-        hecho2.setTitulo("Tsunami en Tailandia");
-        hecho2.setDescripcion("Terrible accidente.");
-        hecho2.setLatitud(-34.588);
-        hecho2.setLongitud(-58.412);
-        hecho2.setFechaDelHecho(LocalDate.of(2025, 9, 5));
-        hecho2.setFechaCreacion(LocalDateTime.of(2025, 9, 5, 14, 30));
-        hecho2.setCategorias(Set.of(categoriaTsunami));
-
-        categoriaIncendios.setHechos(Set.of(hecho1));
-        categoriaTsunami.setHechos(Set.of(hecho2));
-
-        this.hechos.add(hecho1);
-        this.hechos.add(hecho2);
-
-        Coleccion coleccion1 = new Coleccion();
-        coleccion1.setId(1L);
-        coleccion1.setTitulo("Hechos de Septiembre");
-        coleccion1.setHechos(new HashSet<>(List.of(hecho1, hecho2)));
-        this.colecciones.add(coleccion1);
-    }
 
     public List<Hecho> getAllHechosFiltrados(Categoria categoria,
                                              LocalDate fechaReporteDesde,

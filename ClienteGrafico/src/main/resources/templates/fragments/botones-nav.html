@@ -14,7 +14,8 @@
                 Colecciones
             </a>
         </li>
-        <li sec:authorize="hasAnyRole('ADMINISTRADOR','CONTRIBUYENTE')" class="nav-item">
+        <!-- sec:authorize="hasAnyRole('ADMINISTRADOR','CONTRIBUYENTE')"  -->
+        <li  class="nav-item">
             <a class="nav-link"
                th:href="@{/contribuyente/cargarHechos}"
                th:classappend="${currentUri == '/contribuyente/cargarHechos' ? 'active' : ''}">

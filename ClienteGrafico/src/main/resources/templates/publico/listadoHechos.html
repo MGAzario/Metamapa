@@ -6,329 +6,438 @@
 <div th:fragment="contenido" class="container mt-5">
     <h2 class="mb-4 text-center">Hechos de la Colección</h2>
 
-    <!-- Toggle de modo y formulario de filtros -->
-    <form id="filtrosForm" method="get" th:action="@{/public/listarHechos}" class="mb-3">
-        <!-- requeridos para la navegación -->
-        <input type="hidden" name="handle" th:value="${handle}">
-        <input type="hidden" id="modoInput" name="modo" th:value="${modoNavegacionActual}">
-        <input type="hidden" name="page" value="0"><!-- reset de página al filtrar -->
+    <div class="card shadow-sm mb-4 border-0 bg-light">
+        <div class="card-body">
+            <h5 class="card-title mb-3"><i class="fas fa-filter me-2 text-primary"></i>Filtros de Búsqueda</h5>
 
-        <!-- Toggle para el modo de navegación -->
-        <div class="toggle-container mb-3">
-            <span class="toggle-label me-2">Modo de Navegación:</span>
-            <div class="toggle-switch" id="modoToggle">
-                <input type="checkbox" id="toggleCheckbox"
-                       th:checked="${modoNavegacionActual != null and modoNavegacionActual=='curado'}">
-                <label for="toggleCheckbox" class="switch">
-                    <span class="option-left">Irrestricto</span>
-                    <span class="option-right">Curado</span>
-                    <div class="slider"></div>
-                </label>
-            </div>
-        </div>
+            <form id="filtrosForm" method="get" th:action="@{/public/listarHechos}">
+                <input type="hidden" name="handle" th:value="${handle}">
+                <input type="hidden" id="modoInput" name="modo" th:value="${modoNavegacionActual}">
 
-        <!-- Filtros -->
-        <div class="row g-2 align-items-end">
-            <div class="col-sm-3">
-                <label class="form-label">Desde</label>
-                <input type="date" class="form-control" name="desde"
-                       th:value="${filtro != null} ? ${filtro.desde} : null">
-            </div>
-            <div class="col-sm-3">
-                <label class="form-label">Hasta</label>
-                <input type="date" class="form-control" name="hasta"
-                       th:value="${filtro != null} ? ${filtro.hasta} : null">
-            </div>
-            <div class="col-sm-3">
-                <label class="form-label">Categoría ID</label>
-                <input type="number" class="form-control" name="catId"
-                       th:value="${filtro != null} ? ${filtro.catId} : null">
-            </div>
-            <div class="col-sm-3">
-                <label class="form-label">Categoría nombre</label>
-                <select class="form-control" name="catNombre">
-                    <option value="">-- Seleccionar categoría --</option>
-                    <option th:each="cat : ${categoriasDisponibles}"
-                            th:value="${cat}" th:text="${cat}">
-                    </option>
-                </select>
-            </div>
+                <input type="hidden" id="inputPage" name="page" th:value="${hechosPage.number}">
 
-            <div class="col-sm-3">
-                <label class="form-label">Fuente ID</label>
-                <input type="number" class="form-control" name="fuenteId"
-                       th:value="${filtro != null} ? ${filtro.fuenteId} : null">
-            </div>
-            <div class="col-sm-3">
-                <label class="form-label">Fuente nombre</label>
-                <input type="text" class="form-control" name="fuenteNombre"
-                       th:value="${filtro != null} ? ${filtro.fuenteNombre} : null">
-            </div>
-            <div class="col-sm-3">
-                <label class="form-label">Ubicación</label>
-                <input type="text" class="form-control" name="ubicTxt"
-                       th:value="${filtro != null} ? ${filtro.ubicTxt} : null">
-            </div>
-
-            <div class="col-12">
-                <details class="mt-2">
-                    <summary>Filtro por radio geográfico</summary>
-                    <div class="row g-2 mt-1">
-                        <div class="col-sm-3">
-                            <label class="form-label">Lat</label>
-                            <input type="number" step="0.000001" class="form-control" name="lat"
-                                   th:value="${filtro != null} ? ${filtro.lat} : null">
-                        </div>
-                        <div class="col-sm-3">
-                            <label class="form-label">Lon</label>
-                            <input type="number" step="0.000001" class="form-control" name="lon"
-                                   th:value="${filtro != null} ? ${filtro.lon} : null">
-                        </div>
-                        <div class="col-sm-3">
-                            <label class="form-label">Radio (km)</label>
-                            <input type="number" step="0.1" class="form-control" name="radioKm"
-                                   th:value="${filtro != null} ? ${filtro.radioKm} : null">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="toggle-container w-100">
+                            <span class="toggle-label mb-2 d-block fw-bold small">Modo de Navegación:</span>
+                            <div class="toggle-switch" id="modoToggle">
+                                <input type="checkbox" id="toggleCheckbox"
+                                       th:checked="${modoNavegacionActual != null and modoNavegacionActual=='curado'}">
+                                <label for="toggleCheckbox" class="switch w-100">
+                                    <span class="option-left">Irrestricto</span>
+                                    <span class="option-right">Curado</span>
+                                    <div class="slider"></div>
+                                </label>
+                            </div>
                         </div>
                     </div>
-                </details>
-            </div>
 
-            <div class="col-sm-12 mt-3">
-                <button type="submit" class="btn btn-primary">Aplicar</button>
-                <a class="btn btn-outline-secondary"
-                   th:href="@{/public/listarHechos(handle=${handle}, modo=${modoNavegacionActual})}">Limpiar</a>
-            </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Desde</label>
+                        <input type="date" class="form-control" name="desde" id="inputDesde" th:value="${filtro?.desde}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Hasta</label>
+                        <input type="date" class="form-control" name="hasta" id="inputHasta" th:value="${filtro?.hasta}">
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Categoría</label>
+                        <select class="form-select select2-simple" name="categoria" id="inputCategoria">
+                            <option value="">Todas las categorías</option>
+                            <th:block th:if="${categorias != null}">
+                                <option th:each="cat : ${categorias}"
+                                        th:value="${cat}"
+                                        th:text="${cat}"
+                                        th:selected="${filtro?.categoria == cat}"></option>
+                            </th:block>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Fuente</label>
+                        <select class="form-select select2-simple" name="fuenteId" id="inputFuente">
+                            <option value="">Todas las fuentes</option>
+                            <th:block th:if="${fuentes != null}">
+                                <option th:each="fuente : ${fuentes}"
+                                        th:value="${fuente.id}"
+                                        th:text="${fuente.nombre}"
+                                        th:selected="${filtro?.fuenteId == fuente.id}"></option>
+                            </th:block>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Ubicación Geográfica</label>
+                        <div class="input-group">
+                            <button type="button" class="btn btn-outline-primary" id="btnGeo" title="Usar mi ubicación actual">
+                                <i class="fas fa-map-marker-alt me-1"></i> Cerca de mí
+                            </button>
+                            <input type="number" step="any" class="form-control" name="lat" id="inputLat"
+                                   th:value="${filtro?.lat}" placeholder="Lat" readonly style="background: #f8f9fa;">
+                            <input type="number" step="any" class="form-control" name="lon" id="inputLon"
+                                   th:value="${filtro?.lon}" placeholder="Lon" readonly style="background: #f8f9fa;">
+                        </div>
+                        <div class="form-text text-muted" id="geoStatus">Haz clic para filtrar por cercanía.</div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small">Radio (KM)</label>
+                        <input type="number" step="0.1" class="form-control" name="radioKm" id="inputRadio"
+                               th:value="${filtro?.radioKm}" placeholder="Ej: 10">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small">Ubicación (Texto)</label>
+                        <input type="text" class="form-control" name="ubicTxt" id="inputUbicTxt"
+                               th:value="${filtro?.ubicTxt}" placeholder="Ej: Palermo">
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12 text-end">
+                        <a class="btn btn-link text-secondary text-decoration-none me-2"
+                           th:href="@{/public/listarHechos(handle=${handle}, modo=${modoNavegacionActual})}">
+                            <i class="fas fa-undo me-1"></i> Limpiar filtros
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-search me-2"></i> Buscar Hechos
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
-    </form>
+    </div>
 
-    <!-- Cartel si no hay hechos -->
-    <div th:if="${hechosPage == null or #lists.isEmpty(hechosPage.content)}"
-         class="alert alert-warning text-center">
+    <div th:if="${hechosPage == null or #lists.isEmpty(hechosPage.content)}" class="alert alert-warning text-center">
         No hay hechos disponibles.
     </div>
 
-    <div th:if="${hechosPage != null and !#lists.isEmpty(hechosPage.content)}">
-        <div th:each="hecho : ${hechosPage.content}"
-             class="card mb-3 hecho-card"
+    <div id="contenedorHechos">
+        <div th:each="hecho : ${hechosPage.content}" class="card mb-3 hecho-card"
              data-bs-toggle="modal" data-bs-target="#hechoModal"
-             th:attr="data-id=${hecho.id}, data-titulo=${hecho.titulo}, data-descripcion=${hecho.descripcion}">
+             th:attr="data-id=${hecho.id},
+                      data-titulo=${hecho.titulo},
+                      data-descripcion=${hecho.descripcion},
+                      data-imagen=${hecho.imagenUrl}">
             <div class="card-body">
                 <h5 th:text="${hecho.titulo}"></h5>
                 <p th:text="${hecho.descripcion}"></p>
-                <button type="button" class="button btn-eliminar"
-                        th:attr="data-id=${hecho.id}"
-                        data-bs-toggle="modal"
-                        data-bs-target="#eliminarModal">
-                    Solicitar eliminación
-                </button>
-            </div>
-        </div>
 
-        <!-- Modal detalle -->
-        <div class="modal fade" id="hechoModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 id="modalTitle" class="modal-title"></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p id="modalDesc"></p>
-                    </div>
+                <div th:if="${hecho.imagenUrl != null and !hecho.imagenUrl.equals('null') and !hecho.imagenUrl.isEmpty()}" class="mb-2">
+                    <img th:src="${hecho.imagenUrl}"
+                         th:alt="${hecho.titulo}"
+                         loading="lazy"
+                         style="max-width:100%; height:auto; border-radius:6px;">
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small th:text="'Creado: ' + ${#temporals.format(hecho.fechaCreacion, 'dd MMM yyyy')}"></small>
+                    <button type="button" class="button btn-eliminar"
+                            th:attr="data-id=${hecho.id}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#eliminarModal">
+                        Solicitar eliminación
+                    </button>
                 </div>
             </div>
         </div>
-
-        <!-- Modal eliminar -->
-        <div class="modal fade" id="eliminarModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content p-4" style="max-width: 500px; margin: auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
-                    <div class="header">
-                        <h1>Solicitud de eliminación</h1>
-                        <p>Contanos el motivo por el cual consideras que este hecho debe ser dado de baja.</p>
-                    </div>
-                    <div class="text">
-                        <label for="justificacion"></label>
-                        <textarea rows="3" name="justificacion" id="justificacion"
-                                  placeholder="Máx. 500 caracteres" maxlength="500" class="input"></textarea>
-                        <input type="hidden" id="hechoId">
-                    </div>
-                    <div class="buttons">
-                        <button class="button" id="enviarSolicitud">Enviar</button>
-                        <button class="button" data-bs-dismiss="modal">Cancelar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Paginación preservando filtros -->
-        <nav aria-label="Hechos paginación" th:if="${hechosPage.totalPages > 1}">
-            <ul class="pagination justify-content-center">
-
-                <!-- Primera / Anterior -->
-                <li class="page-item" th:classappend="${hechosPage.first} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/public/listarHechos(
-                         page=0, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">
-                        Primera
-                    </a>
-                </li>
-                <li class="page-item" th:classappend="${hechosPage.first} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/public/listarHechos(
-                         page=${hechosPage.number - 1}, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">
-                        Anterior
-                    </a>
-                </li>
-
-                <!-- Página 1 + elipsis izquierda -->
-                <li class="page-item" th:if="${hechosPage.number > 2}">
-                    <a class="page-link"
-                       th:href="@{/public/listarHechos(
-                         page=0, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">1</a>
-                </li>
-                <li class="page-item disabled" th:if="${hechosPage.number > 3}">
-                    <span class="page-link">…</span>
-                </li>
-
-                <!-- Ventana central -->
-                <li class="page-item"
-                    th:each="i : ${#numbers.sequence(
-                        (hechosPage.number > 2 ? hechosPage.number - 2 : 0),
-                        (hechosPage.number + 2 < hechosPage.totalPages - 1 ? hechosPage.number + 2 : hechosPage.totalPages - 1)
-                    )}"
-                    th:classappend="${i} == ${hechosPage.number} ? 'active'">
-                    <a class="page-link"
-                       th:text="${i + 1}"
-                       th:href="@{/public/listarHechos(
-                         page=${i}, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">
-                    </a>
-                </li>
-
-                <!-- elipsis derecha + última -->
-                <li class="page-item disabled" th:if="${hechosPage.number + 3 < hechosPage.totalPages - 1}">
-                    <span class="page-link">…</span>
-                </li>
-                <li class="page-item" th:if="${hechosPage.number + 2 < hechosPage.totalPages - 1}">
-                    <a class="page-link"
-                       th:text="${hechosPage.totalPages}"
-                       th:href="@{/public/listarHechos(
-                         page=${hechosPage.totalPages - 1}, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">
-                    </a>
-                </li>
-
-                <!-- Siguiente / Última -->
-                <li class="page-item" th:classappend="${hechosPage.last} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/public/listarHechos(
-                         page=${hechosPage.number + 1}, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">
-                        Siguiente
-                    </a>
-                </li>
-                <li class="page-item" th:classappend="${hechosPage.last} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/public/listarHechos(
-                         page=${hechosPage.totalPages - 1}, handle=${handle}, modo=${modoNavegacionActual},
-                         desde=${filtro != null ? filtro.desde : null},
-                         hasta=${filtro != null ? filtro.hasta : null},
-                         catId=${filtro != null ? filtro.catId : null},
-                         catNombre=${filtro != null ? filtro.catNombre : null},
-                         fuenteId=${filtro != null ? filtro.fuenteId : null},
-                         fuenteNombre=${filtro != null ? filtro.fuenteNombre : null},
-                         ubicTxt=${filtro != null ? filtro.ubicTxt : null},
-                         lat=${filtro != null ? filtro.lat : null},
-                         lon=${filtro != null ? filtro.lon : null},
-                         radioKm=${filtro != null ? filtro.radioKm : null}
-                       )}">
-                        Última
-                    </a>
-                </li>
-            </ul>
-        </nav>
     </div>
+
+    <div class="modal fade" id="hechoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalTitle" class="modal-title"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalImgContainer" class="text-center mb-3" style="display: none;">
+                        <img id="modalImg" src="" alt="Imagen del hecho" class="img-fluid rounded" style="max-height: 400px;">
+                    </div>
+                    <p id="modalDesc"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="eliminarModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4" style="max-width: 500px; margin: auto;">
+                <div class="header">
+                    <h1>Solicitud de eliminación</h1>
+                    <p>Contanos el motivo por el cual consideras que este hecho debe ser dado de baja.</p>
+                </div>
+                <div class="text">
+                    <label for="justificacion"></label>
+                    <textarea rows="3" name="justificacion" id="justificacion"
+                              placeholder="Min. 500 caracteres" minlength="500" class="input form-control"></textarea>
+                    <input type="hidden" id="hechoId">
+                </div>
+                <div class="buttons mt-3 d-flex justify-content-end gap-2">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-danger" id="enviarSolicitud">Enviar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="confirmacionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle text-success fa-4x animate__animated animate__bounceIn"></i>
+                </div>
+                <h4 class="mb-2">¡Solicitud Enviada!</h4>
+                <p class="text-muted">La solicitud de eliminación se generó correctamente.</p>
+                <div class="mt-4">
+                    <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav aria-label="Hechos paginación" th:if="${hechosPage.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${hechosPage.first} ? 'disabled'">
+                <a class="page-link" href="javascript:void(0)" onclick="irAPagina(0)">Primera</a>
+            </li>
+
+            <li class="page-item" th:classappend="${hechosPage.first} ? 'disabled'">
+                <a class="page-link" href="javascript:void(0)"
+                   th:onclick="'irAPagina(' + ${hechosPage.number - 1} + ')'">Anterior</a>
+            </li>
+
+            <li class="page-item" th:each="i : ${#numbers.sequence((hechosPage.number > 2 ? hechosPage.number - 2 : 0), (hechosPage.number + 2 < hechosPage.totalPages - 1 ? hechosPage.number + 2 : hechosPage.totalPages - 1))}"
+                th:classappend="${i} == ${hechosPage.number} ? 'active'">
+                <a class="page-link" href="javascript:void(0)"
+                   th:text="${i + 1}"
+                   th:onclick="'irAPagina(' + ${i} + ')'"></a>
+            </li>
+
+            <li class="page-item" th:classappend="${hechosPage.last} ? 'disabled'">
+                <a class="page-link" href="javascript:void(0)"
+                   th:onclick="'irAPagina(' + ${hechosPage.number + 1} + ')'">Siguiente</a>
+            </li>
+
+            <li class="page-item" th:classappend="${hechosPage.last} ? 'disabled'">
+                <a class="page-link" href="javascript:void(0)"
+                   th:onclick="'irAPagina(' + ${hechosPage.totalPages - 1} + ')'">Última</a>
+            </li>
+        </ul>
+    </nav>
 </div>
 
 <th:block th:fragment="extraJs">
-    <script th:src="@{/js/listarHechos.js}"></script>
     <script th:src="@{/js/solicitud.js}"></script>
-    <script>
-        (function(){
+
+    <script th:inline="javascript">
+        function irAPagina(numeroPagina) {
             const form = document.getElementById('filtrosForm');
-            form.addEventListener('submit', function(e){
-                // elimina params vacíos
-                Array.from(form.elements).forEach(el => {
-                    if (!el.name) return;
-                    if (el.type === 'hidden' && el.name === 'page') return; // preserva page
-                    if (el.value !== undefined && el.value.trim() === '') el.name = ''; // suprime del querystring
-                });
+            if (!form) return;
+
+            // 1. Actualizar el valor de la página
+            const inputPage = document.getElementById('inputPage');
+            if (inputPage) {
+                inputPage.value = numeroPagina;
+                inputPage.disabled = false;
+            }
+
+            // 2. LIMPIEZA DE INPUTS VACÍOS (Crucial para que no envíe filtros vacíos)
+            // Recorremos los elementos y deshabilitamos los que no tienen valor
+            Array.from(form.elements).forEach(el => {
+                if (!el.name) return;
+                // No deshabilitar campos estructurales u ocultos importantes
+                if (el.name === 'handle' || el.name === 'modo' || el.name === 'page') return;
+
+                if (el.value === '' || el.value === null) {
+                    el.disabled = true; // Esto evita que viajen en la URL
+                }
             });
-        })();
+
+            // 3. Enviar formulario
+            form.submit();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // 1. SELECT2
+            if (typeof $ !== 'undefined' && $('.select2-simple').length > 0) {
+                $('.select2-simple').select2({
+                    theme: 'bootstrap-5', width: '100%', placeholder: 'Seleccione una opción', allowClear: true
+                });
+            }
+
+            // 2. GEOLOCALIZACIÓN
+            const btnGeo = document.getElementById('btnGeo');
+            const inputLat = document.getElementById('inputLat');
+            const inputLon = document.getElementById('inputLon');
+            const inputRadio = document.getElementById('inputRadio');
+            const geoStatus = document.getElementById('geoStatus');
+
+            if (btnGeo) {
+                btnGeo.addEventListener('click', function() {
+                    if (!navigator.geolocation) { alert("Sin soporte Geo"); return; }
+                    btnGeo.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando...'; btnGeo.disabled = true;
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            inputLat.value = pos.coords.latitude.toFixed(6);
+                            inputLon.value = pos.coords.longitude.toFixed(6);
+                            if (!inputRadio.value) inputRadio.value = 10;
+                            btnGeo.innerHTML = '<i class="fas fa-check"></i> Fijado';
+                            btnGeo.classList.remove('btn-outline-primary');
+                            btnGeo.classList.add('btn-success');
+                            btnGeo.disabled = false;
+                            if(geoStatus) geoStatus.innerText = "Coordenadas OK.";
+                        },
+                        (err) => {
+                            console.error(err);
+                            btnGeo.innerHTML = '<i class="fas fa-times"></i> Error';
+                            btnGeo.classList.remove('btn-outline-primary');
+                            btnGeo.classList.add('btn-danger');
+                            btnGeo.disabled = false;
+                            if(geoStatus) geoStatus.innerText = "Error obteniendo ubicación.";
+                        }
+                    );
+                });
+            }
+
+            // 3. LIMPIEZA FORMULARIO (Evita parámetros vacíos en URL)
+            const filtrosForm = document.getElementById('filtrosForm');
+            if(filtrosForm){
+                filtrosForm.addEventListener('submit', function(e){
+                    // Sincronizar el input hidden de modo
+                    const toggle = document.getElementById("toggleCheckbox");
+                    if(toggle) document.getElementById("modoInput").value = toggle.checked ? "curado" : "irrestricto";
+
+                    Array.from(filtrosForm.elements).forEach(el => {
+                        if (!el.name) return;
+                        if (el.type === 'hidden' && el.name === 'page') return;
+                        if (el.value === '' || el.value === null) el.disabled = true;
+                    });
+                });
+            }
+
+            // 4. TOGGLE AJAX (Carga Dinámica con Filtros)
+            const toggle = document.getElementById("toggleCheckbox");
+            const handle = new URLSearchParams(window.location.search).get("handle");
+
+            if (toggle) {
+                toggle.addEventListener("change", function () {
+                    const modo = this.checked ? "curado" : "irrestricto";
+                    // Actualizamos input oculto por si usan el botón Buscar después
+                    const modoInput = document.getElementById("modoInput");
+                    if(modoInput) modoInput.value = modo;
+
+                    // Recolectar valores actuales de los inputs para no perder el filtro al hacer switch
+                    const desde = document.getElementById("inputDesde")?.value;
+                    const hasta = document.getElementById("inputHasta")?.value;
+                    const catVal = document.getElementById("inputCategoria")?.value;
+                    const fuenteVal = document.getElementById("inputFuente")?.value;
+                    const latVal = document.getElementById("inputLat")?.value;
+                    const lonVal = document.getElementById("inputLon")?.value;
+                    const radioVal = document.getElementById("inputRadio")?.value;
+                    const ubicVal = document.getElementById("inputUbicTxt")?.value;
+
+                    const payload = {
+                        handle: handle,
+                        page: 0,
+                        pageSize: 10,
+                        modoNavegacion: modo,
+                        desde: desde || null,
+                        hasta: hasta || null,
+                        categoria: catVal || null,
+                        fuenteId: fuenteVal || null,
+                        lat: latVal || null,
+                        lon: lonVal || null,
+                        radioKm: radioVal || null,
+                        ubicTxt: ubicVal || null
+                    };
+
+                    fetch(`/public/listarHechos`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    })
+                        .then(r => r.json())
+                        .then(data => {
+                            let cont = document.getElementById("contenedorHechos");
+                            if (!cont) return;
+                            cont.innerHTML = "";
+
+                            if (!data.hechos || data.hechos.length === 0) {
+                                cont.innerHTML = '<div class="alert alert-warning text-center">No hay hechos disponibles.</div>';
+                                return;
+                            }
+
+                            data.hechos.forEach(h => {
+                                const card = document.createElement("div");
+                                card.className = "card mb-3 hecho-card";
+                                card.setAttribute("data-bs-toggle", "modal");
+                                card.setAttribute("data-bs-target", "#hechoModal");
+                                card.setAttribute("data-id", h.id);
+                                card.setAttribute("data-titulo", h.titulo);
+                                card.setAttribute("data-descripcion", h.descripcion);
+                                card.setAttribute("data-imagen", h.imagenUrl);
+
+                                let imgHtml = (h.imagenUrl && h.imagenUrl !== 'null' && h.imagenUrl !== '') ?
+                                    `<div class="mb-2"><img src="${h.imagenUrl}" loading="lazy" style="max-width:100%; border-radius:6px;"></div>` : '';
+
+                                const fecha = new Date(h.fechaCreacion).toLocaleDateString();
+
+                                card.innerHTML = `
+                                <div class="card-body">
+                                    <h5>${h.titulo}</h5>
+                                    <p>${h.descripcion}</p>
+                                    ${imgHtml}
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <small>Creado: ${fecha}</small>
+                                        <button type="button" class="button btn-eliminar"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#eliminarModal"
+                                                data-id="${h.id}">
+                                            Solicitar eliminación
+                                        </button>
+                                    </div>
+                                </div>`;
+                                cont.appendChild(card);
+                            });
+                        })
+                        .catch(err => console.error(err));
+                });
+            }
+
+            // 5. MODAL DETALLE
+            const hechoModal = document.getElementById('hechoModal');
+            if (hechoModal) {
+                hechoModal.addEventListener('show.bs.modal', function (event) {
+                    const card = event.relatedTarget;
+                    const id = card.getAttribute('data-id');
+                    const titulo = card.getAttribute('data-titulo');
+                    const descripcion = card.getAttribute('data-descripcion');
+                    const imagenUrl = card.getAttribute('data-imagen');
+
+                    hechoModal.querySelector('#modalTitle').textContent = titulo;
+                    hechoModal.querySelector('#modalDesc').textContent = descripcion;
+
+                    const img = hechoModal.querySelector('#modalImg');
+                    const imgCont = hechoModal.querySelector('#modalImgContainer');
+
+                    if (img && imgCont) {
+                        if (imagenUrl && imagenUrl !== 'null' && imagenUrl.trim() !== '') {
+                            img.src = imagenUrl; imgCont.style.display = 'block';
+                        } else {
+                            img.src = ''; imgCont.style.display = 'none';
+                        }
+                    }
+                    hechoModal.setAttribute('data-current-id', id);
+                });
+            }
+        });
     </script>
 </th:block>
 </html>

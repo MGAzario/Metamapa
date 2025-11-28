@@ -12,7 +12,7 @@ public class ColeccionOutputDTO {
     private String handle;
     private String titulo;
     private String descripcion;
-    private String algoritmo;
+    private String algoritmoConsenso;
     //private Set<TipoFuente> tiposFuente;
 }
 

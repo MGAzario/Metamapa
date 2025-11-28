@@ -85,6 +85,7 @@ public class FrontController {
             coleccionDTO.setTitulo(coleccion.getTitulo());
             coleccionDTO.setDescripcion(coleccion.getDescripcion());
             coleccionDTO.setHandle(coleccion.getHandle());
+            coleccionDTO.setAlgoritmoConsenso(coleccion.getAlgoritmoConsenso().name());
             coleccionDTOs.add(coleccionDTO);
         }
         return coleccionDTOs;

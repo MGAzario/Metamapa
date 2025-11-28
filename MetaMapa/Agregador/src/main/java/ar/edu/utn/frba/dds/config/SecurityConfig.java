@@ -11,7 +11,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -34,7 +33,11 @@ public class SecurityConfig {
                     auth.requestMatchers("/admin/delete/**").hasRole("ADMINISTRADOR");
                     auth.requestMatchers("/fuentes/**").hasRole("ADMINISTRADOR");
                     auth.requestMatchers("/estatica/hechos").permitAll();
+                    auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll();
+                    auth.requestMatchers("/v3/api-docs/**").permitAll();
+                    auth.requestMatchers("/swagger-resources/**").permitAll();
                     auth.anyRequest().authenticated();
+
                 })
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 

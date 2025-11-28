@@ -4,17 +4,20 @@ import ar.edu.utn.frba.dds.config.FuenteInfo;
 import ar.edu.utn.frba.dds.config.FuentesConfig;
 import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoDinamicaDTO;
 import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoEstaticaDTO;
+import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoUniversalDTO;
 import ar.edu.utn.frba.dds.dtos.response.HechoOutputDTO;
 import ar.edu.utn.frba.dds.models.entity.Coordenada;
 import ar.edu.utn.frba.dds.models.entity.Fuente;
 import ar.edu.utn.frba.dds.models.entity.Hecho;
 import ar.edu.utn.frba.dds.models.entity.Mappers.HechoOutputMapper;
 import ar.edu.utn.frba.dds.models.entity.Mappers.hechosMappers.HechoAdapter;
+import ar.edu.utn.frba.dds.models.entity.integracion.IFuenteDatos;
 import ar.edu.utn.frba.dds.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.services.IColeccionesService;
 import ar.edu.utn.frba.dds.services.IHechosService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -43,13 +46,17 @@ public class HechosService implements IHechosService {
     private final WebClient webClient;
     private final IColeccionesService coleccionesService;
     private final HechoOutputMapper hechoOutputMapper;
+    private final RestTemplate restTemplate;
 
   // Constructor con inyección de dependencias
     public HechosService(List<HechoAdapter> adaptersList,
                          FuentesConfig fuentesConfig,
                          IHechosRepository hechoRepository,
                          IFuenteRepository fuenteRepository,
-                         IColeccionesService coleccionesService, HechoOutputMapper hechoOutputMapper) {
+                         IColeccionesService coleccionesService,
+                         HechoOutputMapper hechoOutputMapper,
+                         RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
         this.adapters = adaptersList.stream()
                 .collect(Collectors.toMap(
                         a -> a.getClass().getAnnotation(Component.class).value(), // el nombre del bean
@@ -71,7 +78,11 @@ public class HechosService implements IHechosService {
                 .build();
       this.hechoOutputMapper = hechoOutputMapper;
     }
+    @Override
+    public void actualizarFuentes(){
 
+    }
+    /*
     public void actualizarFuentes() {
         System.out.printf("Actualizando...");
 
@@ -119,7 +130,7 @@ public class HechosService implements IHechosService {
                         .collectList() // Esperamos a que lleguen todos los hechos
                         .doOnNext(hechosProcesados -> {
                             for (Hecho hecho : hechosProcesados) {
-                                Optional<Hecho> existenteOpt = Optional.ofNullable(hechoRepository.findByTitulo(hecho.getTitulo()));
+                                Optional<Hecho> existenteOpt = hechoRepository.findByTitulo(hecho.getTitulo());
                                 if (existenteOpt.isPresent()) {
                                     Hecho existente = existenteOpt.get();
                                     existente.setDescripcion(hecho.getDescripcion());
@@ -129,7 +140,6 @@ public class HechosService implements IHechosService {
                                     existentes.add(existente);
                                 } else {
                                     nuevos.add(hecho);
-                                    fuenteDB.addHecho(hecho);
                                 }
                             }
                             hechoRepository.saveAll(existentes);
@@ -145,7 +155,7 @@ public class HechosService implements IHechosService {
 
         }
     }
-
+*/
   public List<HechoOutputDTO> obtenerHechosDeUsuario(Long usuario) {
       List<Hecho> hechos = hechoRepository.findHechosByUsuarioId(usuario, Sort.by("usuarioId"));
       List<HechoOutputDTO> hechoOutputDTOs = new ArrayList<>();

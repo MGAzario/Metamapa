@@ -9,49 +9,35 @@ import java.util.ArrayList;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+
 @Getter
 @Component("mayoriaSimpleStrategy")
 public class CMayoriaSimpleStrategy implements IConsenso {
-  private IFuenteRepository fuenteRepository;
-  private final String nombre = "Mayoria Simple";
 
-  @Autowired
-  public CMayoriaSimpleStrategy(IFuenteRepository fuenteRepository) {
-    this.fuenteRepository = fuenteRepository;
-  }
+    private final IFuenteRepository fuenteRepository;
 
-  @Override
-  public List<Hecho> aplicar(List<Hecho> hechosColeccion) {
-
-    List<Fuente> fuentes = fuenteRepository.findAll();
-    List<Hecho> hechosCurados = new ArrayList<>();
-
-    for (Hecho hecho : hechosColeccion) {
-      int cantidadFuentesQueContienen = 0;
-
-      for (Fuente fuente : fuentes) {
-        List<Hecho> hechosFuente = fuente.getHechos();
-
-        // Filtramos hechos con el mismo título y atributos iguales
-        boolean contiene = hechosFuente.stream()
-            .anyMatch(h -> h.equals(hecho)); // ajustar equals según atributos relevantes
-
-        if (contiene) {
-          cantidadFuentesQueContienen++;
-        }
-      }
-
-      // consensuado
-      if (cantidadFuentesQueContienen >= Math.ceil(fuentes.size() / 2.0)) {
-        hechosCurados.add(hecho);
-      }
+    public CMayoriaSimpleStrategy(IFuenteRepository fuenteRepository) {
+        this.fuenteRepository = fuenteRepository;
     }
 
-    return hechosCurados;
-  }
+    @Override
+    @Transactional(readOnly = true)
+    public List<Hecho> aplicar(List<Hecho> hechosColeccion) {
+
+        long totalFuentes = fuenteRepository.count();
+
+        // Usamos Math.ceil para redondear hacia arriba (ej: de 5 fuentes, la mitad es 2.5 -> necesitamos 3)
+        double minRequerido = Math.ceil(totalFuentes / 2.0);
+
+        return hechosColeccion.stream()
+                .filter(hecho -> hecho.getFuentes().size() >= minRequerido)
+                .collect(Collectors.toList());
+    }
 }

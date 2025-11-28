@@ -13,6 +13,7 @@ public class HechosOutputDTO {
     private Double longitud;
     private LocalDate fechaDelHecho;
     private LocalDate fechaCreacion;
+    private String tipoFuente = "Fuente Estatica";
 
     public String getTitulo() {
         return titulo;

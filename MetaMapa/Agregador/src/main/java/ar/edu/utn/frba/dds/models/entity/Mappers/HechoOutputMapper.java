@@ -20,6 +20,7 @@ public class HechoOutputMapper {
         dto.setFechaCreacion(h.getFechaCreacion());
         //dto.setCurado(Boolean.TRUE.equals(h.isCurado()));
         dto.setCategoria(h.getCategoria().getNombre());
+        dto.setImagenUrl(h.getImagenUrl());
         return dto;
     }
 }

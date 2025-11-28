@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.front.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionForm;
 import ar.edu.utn.frba.dds.front.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.front.models.dto.SolicitudEliminacionDTO;
+import ar.edu.utn.frba.dds.front.models.dto.SugerenciaRequest;
 import ar.edu.utn.frba.dds.front.services.internal.WebApiCallerService;
 import java.time.LocalDate;
 import org.slf4j.Logger;
@@ -12,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.config.Task;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -24,39 +27,58 @@ import java.util.List;
 import java.util.Map;
 
 
-    @Service
-    public class AdminService {
+@Service
+public class AdminService {
     private static final Logger log = LoggerFactory.getLogger(GestionUsuariosApiService.class);
     private final WebApiCallerService webApiCallerService;
     private final String fuenteEstatica;
     private final String agregador;
+    private final String dinamica;
+    private TaskStatusManager taskStatusManager;
 
     @Autowired
     public AdminService(WebApiCallerService webApiCallerService,
                         @Value("${estatica}") String estatica,
-                        @Value("${agregador}") String agregador) {
+                        @Value("${agregador}") String agregador,
+                        @Value("${dinamica}") String dinamica,
+                        TaskStatusManager taskStatusManager) {
         this.webApiCallerService = webApiCallerService;
         this.fuenteEstatica = estatica;
         this.agregador = agregador;
+        this.dinamica = dinamica;
+        this.taskStatusManager = taskStatusManager;
     }
 
 
-    public void importar(MultipartFile archivoCSV) throws IOException {
-        byte[] bytes = archivoCSV.getBytes(); // lee todo el archivo en memoria
-        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", new ByteArrayResource(bytes) {
-            @Override
-            public String getFilename() {
-                return archivoCSV.getOriginalFilename();
-            }
-        });
+    @Async // Se ejecuta en otro hilo
+    public void importarAsync(String taskId, byte[] bytesArchivo, String nombreOriginal, String accessToken) {
+        try {
+            taskStatusManager.iniciar(taskId);
 
-        String response = webApiCallerService.postCSV(
-                fuenteEstatica + "/estatica/importar",
-                body
-        );
+            // 1. Reconstruir el body con el archivo
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+            body.add("file", new ByteArrayResource(bytesArchivo) {
+                @Override
+                public String getFilename() {
+                    return nombreOriginal;
+                }
+            });
 
-        System.out.println(response);
+            // 2. Llamada al Backend USANDO EL TOKEN EXPLÍCITO
+            // Usamos el método nuevo que no busca en sesión
+            String response = webApiCallerService.postCSVWithExplicitToken(
+                    fuenteEstatica + "/estatica/importar",
+                    body,
+                    accessToken
+            );
+
+            System.out.println("Respuesta Backend: " + response);
+            taskStatusManager.finalizar(taskId);
+
+        } catch (Exception e) {
+            System.err.println("Error async: " + e.getMessage());
+            taskStatusManager.error(taskId, "Error al importar: " + e.getMessage());
+        }
     }
 
     public void actualizarFuentes(){
@@ -77,7 +99,10 @@ import java.util.Map;
         return webApiCallerService.get(agregador+"/atributos/ubicaciones",List.class);
     }
     public List<ColeccionDTO> obtenerColecciones(){
-        return webApiCallerService.getList(agregador+"/atributos/colecciones",ColeccionDTO.class);
+        List<ColeccionDTO> lista = webApiCallerService.getList(
+            agregador+"/atributos/colecciones",ColeccionDTO.class);
+        lista.forEach(c -> System.out.println("DTO del back: " + c));
+        return lista;
     }
 
     public List<FuenteDTO> obtenerFuentes(){
@@ -96,10 +121,6 @@ import java.util.Map;
         System.out.println("Handle: " + handle);
         webApiCallerService.delete(agregador+"/admin/delete/"+handle);
     }
-
-//    public void editarColeccion(ColeccionDTO coleccionDTO){
-//        webApiCallerService.put(agregador+"/admin/update", coleccionDTO,coleccionDTO.getClass());
-//    }
 
     public void editarColeccion(ColeccionForm form){
         ColeccionDTO dto = new ColeccionDTO();
@@ -134,5 +155,17 @@ import java.util.Map;
         }
     }
 
+    public void aceptarConSugerencia(Long id, String texto) {
+
+        SugerenciaRequest request = new SugerenciaRequest();
+        request.setTexto(texto);
+
+        System.out.println("➡ Enviando sugerencia al servicio externo: " + texto);
+
+        webApiCallerService.putVoid(
+            dinamica + "/api/administrador/revisar/" + id + "/ACEPTADO_CON_SUGERENCIA",
+            request
+        );
+    }
 }
 

@@ -27,8 +27,8 @@ public class Sugerencia {
     @JoinColumn(name = "id_administrador",nullable = false)
     private Administrador autor;
 
-    @ManyToOne
-    @JoinColumn(name = "id_hecho",nullable = false)
+    @OneToOne
+    @JoinColumn(name = "id_hecho", nullable = false, unique = true)
     private Hecho hecho;
 
     @Enumerated(EnumType.STRING)

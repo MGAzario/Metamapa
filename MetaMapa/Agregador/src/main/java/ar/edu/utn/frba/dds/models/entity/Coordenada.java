@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.models.entity;
 
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -10,6 +11,7 @@ import lombok.Setter;
 @Getter
 @Embeddable
 @NoArgsConstructor
+
 public class Coordenada {
     private Double latitud;
     private Double longitud;

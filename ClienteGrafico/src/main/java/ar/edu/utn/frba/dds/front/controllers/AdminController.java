@@ -3,8 +3,11 @@ package ar.edu.utn.frba.dds.front.controllers;
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionForm;
 import ar.edu.utn.frba.dds.front.models.dto.SolicitudEliminacionDTO;
+import ar.edu.utn.frba.dds.front.models.dto.SugerenciaRequest;
 import ar.edu.utn.frba.dds.front.services.AdminService;
 import ar.edu.utn.frba.dds.front.services.HechosService;
+import ar.edu.utn.frba.dds.front.services.TaskStatusManager;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -13,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/admin")
@@ -20,11 +25,14 @@ public class AdminController {
 
     AdminService adminService;
     HechosService hechosService;
+    TaskStatusManager taskStatusManager;
 
     public AdminController(AdminService adminService,
-    HechosService hechosService) {
+                            HechosService hechosService,
+                           TaskStatusManager taskStatusManager) {
         this.adminService = adminService;
         this.hechosService = hechosService;
+        this.taskStatusManager = taskStatusManager;
     }
 
     @GetMapping
@@ -97,32 +105,70 @@ public class AdminController {
 
     @PostMapping("/hecho/{id}/{estado}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public String gestionarHecho(Model model,
-                                 @PathVariable Long id,
-                                 @PathVariable String estado) {
-        System.out.println("id" + id);
-        System.out.println("estado" + estado);
+    @ResponseBody // Agregado para que fetch reciba JSON o 200 OK, no HTML
+    public ResponseEntity<?> gestionarHecho(@PathVariable Long id, @PathVariable String estado) {
         hechosService.gestionarHechos(id, estado);
-        return "redirect:../ggestionDeHechosAdmin";
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/hecho/{id}/ACEPTADO_CON_SUGERENCIA")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @ResponseBody
+    public ResponseEntity<?> aceptarConSugerencia( @PathVariable Long id, @RequestBody SugerenciaRequest texto) {
+        String sugerenciaTexto = texto.getTexto();
+
+        // 🌟 LÍNEA DE PRUEBA 🌟
+        System.out.println("✅ SUGERENCIA RECIBIDA EN CONTROLLER: " + sugerenciaTexto);
+        // ----------------------
+
+        if (sugerenciaTexto == null || sugerenciaTexto.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("El texto de la sugerencia es obligatorio");
+        }
+
+        try {
+            adminService.aceptarConSugerencia(id, sugerenciaTexto);
+            return ResponseEntity.ok().body("Hecho aceptado con sugerencia correctamente.");
+        } catch (Exception e) {
+
+            // 🌟 LÍNEA DE PRUEBA 🌟
+            System.err.println("Error llamando al servicio externo: " + e.getMessage());
+
+            return ResponseEntity.status(500).body("Error al comunicarse con el servicio externo: " + e.getMessage());
+        }
     }
 
 
 
     @PostMapping("/importar")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public String importar(
-            @RequestParam("archivoCSV") MultipartFile archivoCSV,
-            Model model) throws IOException {
-        try {
-            model.addAttribute("extraJs", "<script src='/js/importando.js'></script>");
-            adminService.importar(archivoCSV);
-            model.addAttribute("message", "Archivo importado correctamente");
-        } catch (Exception e) {
-            model.addAttribute("message", "Error al importar archivo: " + e.getMessage());
+    @ResponseBody
+    public ResponseEntity<?> importar(
+            @RequestParam("archivoCSV") MultipartFile file,
+            HttpSession session) throws IOException {
+
+        String taskId = UUID.randomUUID().toString();
+
+        byte[] bytes = file.getBytes();
+        String nombre = file.getOriginalFilename();
+        String accessToken = (String) session.getAttribute("accessToken");
+
+        if (accessToken == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "No hay sesión activa"));
         }
 
-        return "admin/gestionDeHechosAdmin"; // Página que querés mostrar después de subir el archivo
+        adminService.importarAsync(taskId, bytes, nombre, accessToken);
+
+        return ResponseEntity.ok(Map.of("taskId", taskId));
     }
+
+    @GetMapping("/status/{taskId}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @ResponseBody
+    public ResponseEntity<?> checkStatus(@PathVariable String taskId) {
+        // Usamos el taskStatusManager que inyectaste en el constructor
+        return ResponseEntity.ok(taskStatusManager.getStatus(taskId));
+    }
+
 
     @GetMapping("/actualizar")
     public String actualizar(Model model) {

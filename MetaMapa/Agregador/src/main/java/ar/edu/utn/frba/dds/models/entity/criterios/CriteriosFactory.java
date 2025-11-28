@@ -33,7 +33,7 @@ public class CriteriosFactory {
             }
             case "Categoría" -> {
                 CriterioEsCategoria cc = new CriterioEsCategoria();
-                Categoria categoria = categoriaRepository.findByNombre(criterioSeleccionado.getCategoria());
+                Categoria categoria = categoriaRepository.findByNombre(criterioSeleccionado.getCategoria()).isPresent() ? categoriaRepository.findByNombre(criterioSeleccionado.getCategoria()).get() : null;
                 cc.setCategoria(categoria);
                 coleccionCriterio = cc;
             }

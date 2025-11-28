@@ -21,6 +21,7 @@ public class HechoOutputDTO {
     Coordenada coordenada;
     //Boolean curado=false;
     String categoria; // mando nombres de las categorias en vez de id
+    String imagenUrl;
 }
 
 

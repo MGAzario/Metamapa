@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.Services.impl;
 
 import ar.edu.utn.frba.dds.Services.IContribuyenteService;
+import ar.edu.utn.frba.dds.dtos.GeorefDireccionDTO;
 import ar.edu.utn.frba.dds.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.models.entities.*;
 import ar.edu.utn.frba.dds.models.repositories.ICategoriaRepository;
@@ -24,6 +25,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class CContribuyenteService implements IContribuyenteService {
   private static final Logger logger = LoggerFactory.getLogger(CContribuyenteService.class);
+  private final GeorefService georefService;
+
   @Autowired
   private IHechosDinRepository repo;
   @Autowired
@@ -33,13 +36,18 @@ public class CContribuyenteService implements IContribuyenteService {
   @Autowired
   HechoMapper hechoMapper;
 
-  @Override
+    public CContribuyenteService(GeorefService georefService) {
+        this.georefService = georefService;
+    }
+
+    @Override
   public void subirHecho(HechoDTO hecho, Contenido tipo) {
       Hecho h = new Hecho();
-      h.setUsuarioId(hecho.getContribuyente());
+      h.setUsuarioId(hecho.getContribuyente() != null ? hecho.getContribuyente() : null);
       h.setTitulo(hecho.getTitulo());
       h.setDescripcion(hecho.getDescripcion());
       h.setUbicacion(hecho.getUbicacion());
+      h.setImagenUrl(hecho.getImagenUrl());
       List<Categoria> categorias = cRepo.findAll();
       if (categorias.stream().map(Categoria::getNombre).toList().contains(hecho.getCategoria())) {
           h.setCategoria(cRepo.findByNombre(hecho.getCategoria()));
@@ -48,9 +56,54 @@ public class CContribuyenteService implements IContribuyenteService {
           categoria.setNombre(hecho.getCategoria());
           h.setCategoria(categoria);
       }
+
+      if (hecho.getLatitud() != null && hecho.getLongitud() != null) {
+          h.setCoordenada(new Coordenada(hecho.getLatitud(), hecho.getLongitud()));
+      } else {
+
+          boolean coordsSet = false;
+          if (hecho.getCoordenada() != null && !hecho.getCoordenada().isBlank()) {
+              try {
+                  String[] parts = hecho.getCoordenada().split(",");
+                  if (parts.length >= 2) {
+                      Double lat = Double.parseDouble(parts[0].trim());
+                      Double lon = Double.parseDouble(parts[1].trim());
+                      h.setCoordenada(new Coordenada(lat, lon));
+                      coordsSet = true;
+                  }
+              } catch (NumberFormatException ex) {
+                  logger.warn("coordenada no parseable: {}", hecho.getCoordenada());
+              }
+          }
+
+          if (!coordsSet) {
+              String textoUbicacion = hecho.getUbicacion();
+              if (textoUbicacion != null && !textoUbicacion.isBlank()) {
+                  try {
+
+                      List<GeorefDireccionDTO> candidatos = georefService.buscarDirecciones(textoUbicacion, 1);
+
+                      if (candidatos != null && !candidatos.isEmpty()) {
+                          GeorefDireccionDTO best = candidatos.get(0);
+                          if (best.getLat() != null && best.getLon() != null) {
+                              h.setCoordenada(new Coordenada(best.getLat(), best.getLon()));
+                              coordsSet = true;
+                          }
+                      }
+                  } catch (Exception ex) {
+                      logger.warn("Error resolviendo coords con Georef para '{}': {}", textoUbicacion, ex.getMessage());
+                  }
+              }
+          }
+
+          if (!coordsSet) {
+              throw new IllegalArgumentException("No se pudieron obtener coordenadas para la ubicación. Por favor seleccioná una localidad sugerida.");
+          }
+      }
+
+
       h.setFechaDelHecho(hecho.getFechaDelHecho());
       h.setFechaCreacion(LocalDate.now());
-        //TODO CHEQUEAR CONTENIDO MULTIMEDIA Y TODA ESA WAEA
     repo.save(h);
   }
 

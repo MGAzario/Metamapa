@@ -61,12 +61,15 @@ public class Hecho {
     @Column(name = "estado_revision")
     private EstadoRevisionHecho estadoRevision = EstadoRevisionHecho.PENDIENTE;
 
-    @OneToMany(mappedBy = "hecho")
-    private List<Sugerencia> sugerencias;
+    @OneToOne(mappedBy = "hecho", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Sugerencia sugerencia;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_contenido")
     private Contenido tipoContenido;
+
+    @Column(name = "imagenUrl")
+    private String imagenUrl;
 
     @ManyToMany
     @JoinTable(name = "hecho_etiqueta", joinColumns = @JoinColumn(name = "hecho_id"), inverseJoinColumns = @JoinColumn(name = "etiqueta_id"))
@@ -88,14 +91,18 @@ public class Hecho {
         this.estadoRevision = nuevoEstado;
     }
 
+
     public void agregarSugerencia(Sugerencia sugerencia) {
         if (sugerencia == null) {
             throw new IllegalArgumentException("La sugerencia no puede ser null");
         }
-        this.sugerencias.add(sugerencia);
+
+        this.sugerencia = sugerencia;
+        sugerencia.setHecho(this);
 
         if (this.estadoRevision == EstadoRevisionHecho.PENDIENTE) {
             this.estadoRevision = EstadoRevisionHecho.ACEPTADO_CON_SUGERENCIA;
         }
     }
+
 }

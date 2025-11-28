@@ -16,8 +16,20 @@
                 <h3 th:text="${hecho.titulo}">Título del Hecho</h3>
                 <p th:text="${hecho.descripcion}">Descripción del hecho...</p>
             </div>
+
+            <!-- Ícono de advertencia -->
+            <button class="warning-icon"
+                    th:data-id="${hecho.id}"
+                    th:data-sugerencia="${hecho.sugerencia?.texto}"
+                    th:if="${hecho.sugerencia?.texto != null and hecho.reciente}"
+                    data-bs-toggle="modal" data-bs-target="#sugerenciaModal">
+
+                <i class="fas fa-exclamation-triangle text-warning"></i>
+            </button>
+
+
             <div class="card-img" th:if="${hecho.imagenUrl != null}">
-                <img th:src="${hecho.imagenUrl}" alt="Imagen del hecho">
+                <img th:src="@{${hecho.imagenUrl}}" alt="Imagen del hecho" style="max-width:100%; height:auto;">
             </div>
             <div class="card-body">
                 <div class="card-footer">
@@ -46,8 +58,15 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content p-4"
                  style="max-width: 600px; margin: auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
-                <div class="header">
+                <div class="header d-flex align-items-center gap-2">
                     <h1>Editar Hecho</h1>
+
+                    <button id="btnSugerenciaEditar"
+                            class="ms-2 d-none border-0 bg-transparent p-0">
+                        <i class="fas fa-exclamation-triangle fs-4 text-warning"></i>
+                    </button>
+
+
                     <p>Podés modificar la información del hecho durante los primeros 7 días desde su creación.</p>
                 </div>
                 <form id="editarHechoForm">
@@ -81,9 +100,31 @@
             </div>
         </div>
     </div>
+
+
+
+    <div class="modal fade" id="sugerenciaModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3">
+                <h4>Sugerencia del Administrador</h4>
+                <p id="textoSugerencia"></p>
+
+                <div class="mt-3 d-flex justify-content-end">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
 </main>
+
 <th:block th:fragment="extraJs">
     <script>
+        let hechoIdActual = null;
+        let sugerenciaActual = null;
+
+        // EDICIÓN
         document.querySelectorAll('.editar').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.getElementById('hechoIdEditar').value = btn.dataset.id;
@@ -92,12 +133,28 @@
                 document.getElementById('categoriaEditar').value = btn.dataset.categoria;
                 document.getElementById('fechaHechoEditar').value = btn.dataset.fecha;
 
+                const sugerenciaBtn = document.getElementById('btnSugerenciaEditar');
+                const btnWarningCard = document.querySelector(`.warning-icon[data-id="${btn.dataset.id}"]`);
+
+                if (btnWarningCard) {
+                    sugerenciaBtn.classList.remove("d-none");
+                    sugerenciaBtn.onclick = () => {
+                        document.getElementById('textoSugerencia').textContent = btnWarningCard.dataset.sugerencia;
+                        const modalSug = new bootstrap.Modal(document.getElementById('sugerenciaModal'));
+                        modalSug.show();
+                    };
+                } else {
+                    sugerenciaBtn.classList.add("d-none");
+                }
+
                 const modal = new bootstrap.Modal(document.getElementById('editarHechoModal'));
                 modal.show();
             });
         });
 
+        // Enviar el formulario de edición
         document.getElementById('editarHechoForm').addEventListener('submit', function(e) {
+            // ... Tu lógica de FETCH POST para guardar los cambios
             e.preventDefault();
 
             const id = document.getElementById('hechoIdEditar').value;
@@ -124,6 +181,55 @@
                 })
                 .catch(err => alert(err.message));
         });
+
+        // SUGERENCIAS
+        document.querySelectorAll('.warning-icon').forEach(btn => {
+            // Este código se ejecuta cuando el contribuyente hace clic en el ícono de advertencia
+            btn.addEventListener('click', () => {
+                const sugerenciaTexto = btn.dataset.sugerencia;
+                const hechoId = btn.dataset.id;
+
+                hechoIdActual = hechoId;
+                sugerenciaActual = sugerenciaTexto;
+
+                document.getElementById('textoSugerencia').textContent = sugerenciaTexto;
+            });
+        });
+
+        function aplicarSugerenciaYEditar() {
+
+            const sugerenciaModalElement = document.getElementById('sugerenciaModal');
+            const sugerenciaModal = bootstrap.Modal.getInstance(sugerenciaModalElement);
+            if (sugerenciaModal) sugerenciaModal.hide();
+
+            const btnEditarOriginal = document.querySelector(`.editar[data-id='${hechoIdActual}']`);
+
+            if (btnEditarOriginal) {
+                btnEditarOriginal.click();
+
+                const descripcionField = document.getElementById('descripcionEditar');
+                descripcionField.value = sugerenciaActual;
+
+                alert("Sugerencia aplicada al campo de Descripción. Por favor revisa y guarda los cambios.");
+
+            } else {
+                console.error("No se encontró el botón de edición para el ID:", hechoIdActual);
+                alert("Error al cargar la edición: Faltan datos del hecho.");
+            }
+        }
+        window.aplicarSugerenciaYEditar = aplicarSugerenciaYEditar;
+
+        document.querySelectorAll('.warning-icon').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const texto = btn.dataset.sugerencia;
+                hechoIdActual = btn.dataset.id;
+                sugerenciaActual = texto;
+
+                document.getElementById('textoSugerencia').textContent = texto;
+            });
+        });
+
+
     </script>
 </th:block>
 </html>

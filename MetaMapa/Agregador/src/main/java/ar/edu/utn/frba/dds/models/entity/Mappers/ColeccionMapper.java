@@ -21,9 +21,9 @@ public class ColeccionMapper {
         coleccionDTO.setDescripcion(coleccion.getDescripcion());
         // TODO EXTRAER DE LA SESION EL USUARIO QUE CREO LA COLECCION
         //coleccionDTO.setCreadoPor(coleccion.getCreadoPor().getUsuario());
-        /*if (coleccion.getAlgoConsenso()!=null){
-            coleccionDTO.setAlgoritmo(coleccion.getAlgoConsenso());
-        }*/
+        if (coleccion.getAlgoritmoConsenso()!=null){
+            coleccionDTO.setAlgoritmoConsenso(coleccion.getAlgoritmoConsenso().name());
+        }
         return coleccionDTO;
     }
     /* public Coleccion fromDTO(ColeccionInputDTO dto) {

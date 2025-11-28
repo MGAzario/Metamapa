@@ -13,6 +13,8 @@ public class HechoDTO {
     private LocalDate fechaCreacion;
     private String fuente;
     private String coordenada;
+    private Double latitud;
+    private Double longitud;
     private String imagenUrl;
     private String contenido;
     private Long contribuyente;

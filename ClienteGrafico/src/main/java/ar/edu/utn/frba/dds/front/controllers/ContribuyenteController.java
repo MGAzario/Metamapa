@@ -36,7 +36,7 @@ public class ContribuyenteController {
         this.hechosService = hechosService;
     }
     @GetMapping("/cargarHechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR')")
+    //@PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR')")
     public String cargarHechos(Model model){
         model.addAttribute("titulo","Cargar Hechos");
         model.addAttribute("categorias", contribuyenteService.obtenerCategorias());
@@ -45,13 +45,13 @@ public class ContribuyenteController {
     }
 
     @PostMapping("/cargar")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR')")
+    //@PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR')")
     public String guardarHecho(@ModelAttribute HechoForm hechoForm,
                                @RequestParam("archivoMultimedia") MultipartFile archivo) throws IOException {
       Authentication auth = SecurityContextHolder.getContext().getAuthentication();
       String username = auth.getName();
       contribuyenteService.guardarHecho(hechoForm,username);
-        return "redirect:/contribuyente/hechos";
+        return "redirect:/";
     }
 
     @GetMapping("/hechos")

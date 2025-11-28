@@ -16,4 +16,6 @@ public class HechoOutputDto {
   private Boolean esAnonimo;
   private String estadoRevision;
   private String tipoContenido;
+  private String imagenUrl;
+  private SugerenciaResponse sugerencia;
 }

@@ -2,14 +2,15 @@ package ar.edu.utn.frba.dds.front.controllers;
 
 
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionDTO;
+import ar.edu.utn.frba.dds.front.models.dto.FiltroHechosRequest;
 import ar.edu.utn.frba.dds.front.models.dto.HechoDTO;
 import ar.edu.utn.frba.dds.front.models.dto.HechoFiltro;
 import ar.edu.utn.frba.dds.front.services.ColeccionService;
+import ar.edu.utn.frba.dds.front.services.ContribuyenteService;
 import ar.edu.utn.frba.dds.front.services.HechosService;
 
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,12 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/public")
@@ -30,7 +26,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class PublicController {
   private final ColeccionService coleccionService;
   private final HechosService hechosService;
-  @GetMapping("/coleccion")
+    private final ContribuyenteService contribuyenteService;
+
+    @GetMapping("/coleccion")
   public String listarColecciones(
       @RequestParam(defaultValue = "0") int page,
       Model model) {
@@ -44,53 +42,53 @@ public class PublicController {
 
   private static String nvlBlank(String s){ return (s==null || s.isBlank()) ? null : s; }
 
-  @GetMapping("/listarHechos")
-  public String listarHechos(
-          Model model,
-          @RequestParam String handle,
-          @RequestParam(defaultValue = "0") int page,
-          @RequestParam(required = false) String modo,
+    @GetMapping("/listarHechos")
+    public String listarHechos(
+            Model model,
+            @RequestParam String handle,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "irrestricto") String modo,
+            @ModelAttribute HechoFiltro filtro // Spring llenará esto con los params del GET
+    ) {
+        int pageSize = 10;
 
-          @RequestParam(required = false) LocalDate desde,
-          @RequestParam(required = false) LocalDate hasta,
-          @RequestParam(required = false) Long catId,
-          @RequestParam(required = false) String catNombre,
-          @RequestParam(required = false) Long fuenteId,
-          @RequestParam(required = false) String fuenteNombre,
-          @RequestParam(required = false) String ubicTxt,
-          @RequestParam(required = false) Double lat,
-          @RequestParam(required = false) Double lon,
-          @RequestParam(required = false) Double radioKm
-  ) {
-    int pageSize = 10;
-    String modoNav = (modo != null) ? modo : "irrestricto";
+        // Llamada al servicio pasando el filtro
+        Page<HechoDTO> hechosPage = hechosService.listarHechos(page, pageSize, handle, modo, filtro);
 
-    HechoFiltro filtro = new HechoFiltro();
-    filtro.setDesde(desde);
-    filtro.setHasta(hasta);
-    filtro.setCatId(catId);
-    filtro.setCatNombre(nvlBlank(catNombre));
-    filtro.setFuenteId(fuenteId);
-    filtro.setFuenteNombre(nvlBlank(fuenteNombre));
-    filtro.setUbicTxt(nvlBlank(ubicTxt));
-    filtro.setLat(lat);
-    filtro.setLon(lon);
-    filtro.setRadioKm(radioKm);
+        model.addAttribute("hechosPage", hechosPage);
+        model.addAttribute("handle", handle);
+        model.addAttribute("modoNavegacionActual", modo);
+        model.addAttribute("filtro", filtro);
 
-    Page<HechoDTO> hechosPage = hechosService.listarHechos(page, pageSize, handle, modoNav, filtro);
+        // Cargar listas para los selects
+        model.addAttribute("categorias", contribuyenteService.obtenerCategorias()); // Devuelve List<String>
+        model.addAttribute("fuentes", contribuyenteService.obtenerFuentes());       // Devuelve List<Fuente> (Entities)
 
-    List<String> categoriasDisponibles = hechosService.obtenerNombresCategorias();
+        return "publico/listadoHechos";
+    }
 
-    model.addAttribute("titulo", "Listado de hechos");
-    model.addAttribute("hechosPage", hechosPage);
-    model.addAttribute("handle", handle);
-    model.addAttribute("modoNavegacionActual", modoNav);
-    model.addAttribute("filtro", filtro);
 
-    model.addAttribute("categoriasDisponibles", categoriasDisponibles);
-    return "publico/listadoHechos";
-  }
+    @PostMapping("/listarHechos")
+    @ResponseBody
+    public ResponseEntity<?> listarHechosJson(@RequestBody FiltroHechosRequest request) {
 
+        HechoFiltro filtro = (HechoFiltro) request;
+
+        Page<HechoDTO> page = hechosService.listarHechos(
+                request.getPage(),
+                request.getPageSize(),
+                request.getHandle(),
+                request.getModoNavegacion(),
+                filtro
+        );
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("hechos", page.getContent());
+        response.put("totalPage", page.getTotalPages());
+        response.put("totalElements", page.getTotalElements());
+
+        return ResponseEntity.ok(response);
+    }
 
   private static LocalDate parseDate(Object v){ return v==null? null : LocalDate.parse(v.toString()); }
   private static Long parseLong(Object v){ return v==null? null : Long.valueOf(v.toString()); }

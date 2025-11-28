@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.models.entities;
 
+import java.util.List;
 import java.util.Set;
 
 import jakarta.persistence.*;
@@ -21,5 +22,7 @@ public class Administrador {
     @Column(name = "nombre", nullable = false)
     private String nombre;
     @OneToMany(mappedBy = "autor")
-    private Set<Sugerencia> sugerencias;
+    private List<Sugerencia> sugerencias;
+    @Column(name = "username", nullable = false, unique = true)
+    private String username;
 }

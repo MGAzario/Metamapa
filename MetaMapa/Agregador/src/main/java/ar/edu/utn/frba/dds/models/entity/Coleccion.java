@@ -43,7 +43,7 @@ public class Coleccion {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "consenso_algo", length = 32)
-    private AlgoConsenso algoConsenso;
+    private AlgoConsenso algoritmoConsenso;
 
     @ManyToMany
     @JoinTable(

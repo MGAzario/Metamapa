@@ -129,8 +129,8 @@
                                     <select class="form-select" id="selectAlgoritmo">
                                         <option value="" disabled selected>Seleccione algoritmo</option>
                                         <option value="NINGUNO">Ninguno</option>
-                                        <option value="MAYORIA_SIMPLE">Mayoría Simple</option>
-                                        <option value="MAYORIA_ABSOLUTA">Mayoría Absoluta</option>
+                                        <option value="SIMPLE">Mayoría Simple</option>
+                                        <option value="MAYORIA">Mayoría Absoluta</option>
                                         <option value="MULTIPLES_MENCIONES">Múltiples menciones</option>
                                     </select>
                                 </div>
@@ -240,10 +240,10 @@
                         <!-- Algoritmo -->
                         <div class="mb-3">
                             <label class="form-label">Algoritmo de Consenso</label>
-                            <select th:field="*{algoritmoConsenso}" class="form-select" id="algoritmoConsenso">
+                            <select th:field="*{algoritmoConsenso}" class="form-select" id="algoritmoConsensoEditar">
                                 <option value="NINGUNO">Ninguno</option>
-                                <option value="MAYORIA_SIMPLE">Mayoría Simple</option>
-                                <option value="MAYORIA_ABSOLUTA">Mayoría Absoluta</option>
+                                <option value="SIMPLE">Mayoría Simple</option>
+                                <option value="MAYORIA">Mayoría Absoluta</option>
                                 <option value="MULTIPLES_MENCIONES">Múltiples menciones</option>
                             </select>
                         </div>
@@ -279,7 +279,7 @@
 
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success">Guardar Cambios</button>
+                        <button type="button" class="btn btn-success" id="btnGuardarEdicion">Guardar Cambios</button>
                     </div>
                 </form>
             </div>
@@ -290,14 +290,60 @@
 
 <th:block th:fragment="extraJs">
     <script th:inline="javascript">
-        /*<![CDATA[*/
+
         const categorias = /*[[${categorias}]]*/ [];
         const ubicaciones = /*[[${ubicaciones}]]*/ [];
         console.log('DEBUG', { categorias, ubicaciones });
-        /*]]>*/
 
     </script>
     <script src="/js/crearColeccion.js"></script>
+
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            $('#editarColeccionModal').on('show.bs.modal', function (event) {
+                // El botón que activó el modal
+                const button = $(event.relatedTarget);
+
+                const nombre = button.data('nombre');
+                const descripcion = button.data('descripcion');
+                const algoritmo = button.data('algoritmo');
+                const handle = button.data('id');
+
+                const modal = $(this);
+                modal.find('#algoritmoConsensoEditar').val(algoritmo);
+                modal.find('#tituloColeccion').val(nombre);
+                modal.find('#descripcionColeccion').val(descripcion);
+                modal.find('#coleccionId').val(handle);
+
+                // Nota: Para los checkboxes de fuentes, la lógica es más compleja
+                // y requiere un endpoint para obtener las fuentes asociadas a la colección.
+                // Para el algoritmo, con esto es suficiente.
+            });
+        });
+    </script>
+
+    <th:block th:fragment="extraJs">
+        <script th:inline="javascript">
+            $(document).ready(function() {
+                // ... (Tu código existente para cargar data-algoritmo al abrir el modal) ...
+
+                // --- NUEVA LÓGICA DE ENVÍO DE FORMULARIO ---
+                $('#btnGuardarEdicion').on('click', function() {
+                    console.log('Botón Guardar Edición presionado. Intentando enviar formulario...');
+
+                    // Encontramos el formulario dentro del modal y lo enviamos
+                    // El formulario es el primer (y único) <form> dentro del modal #editarColeccionModal
+                    const formEdicion = $('#editarColeccionModal').find('form');
+
+                    if (formEdicion.length > 0) {
+                        formEdicion.submit();
+                    } else {
+                        console.error('ERROR: No se pudo encontrar el formulario de edición.');
+                    }
+                });
+            });
+        </script>
+    </th:block>
 
 </th:block>
 

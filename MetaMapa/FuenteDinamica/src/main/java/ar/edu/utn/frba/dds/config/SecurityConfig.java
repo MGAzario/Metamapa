@@ -14,27 +14,30 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtFilter;
+  private final JwtAuthenticationFilter jwtFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
-        this.jwtFilter = jwtFilter;
-    }
+  public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
+    this.jwtFilter = jwtFilter;
+  }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(AbstractHttpConfigurer::disable)
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/api/contribuyente/**")
-                .ignoringRequestMatchers("/api/**"))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/api/contribuyente/cantcontribuyentes").permitAll();
-                    auth.requestMatchers("/api/**").hasAnyRole("CONTRIBUYENTE", "ADMINISTRADOR");
-                    auth.anyRequest().authenticated();
-                })
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+  @Bean
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http
+        .csrf(AbstractHttpConfigurer::disable)
+        .csrf(csrf -> csrf
+            .ignoringRequestMatchers("/api/contribuyente/**")
+            .ignoringRequestMatchers("/api/**"))
+        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -> {
+          auth.requestMatchers("/api/contribuyente/cantcontribuyentes").permitAll();
+          auth.requestMatchers("/api/administrador/aceptados").permitAll();
+          auth.requestMatchers("/api/contribuyente").permitAll();
+          auth.requestMatchers("/api/georef/**").permitAll();
+          auth.requestMatchers("/api/**").hasAnyRole("CONTRIBUYENTE", "ADMINISTRADOR");
+          auth.anyRequest().authenticated();
+        })
+        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
-        return http.build();
-    }
+    return http.build();
+  }
 }

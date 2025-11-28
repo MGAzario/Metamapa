@@ -79,7 +79,14 @@ public class WebApiCallerService {
                         .block()
         );
     }
-
+    public <T> T getSinAutorizacion(String url, Class<T> responseType) {
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(responseType)
+                .block();
+    }
     /**
      * Ejecuta una llamada HTTP GET que retorna una lista
      */
@@ -193,12 +200,28 @@ public class WebApiCallerService {
                         .put()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
+                        .contentType(MediaType.APPLICATION_JSON)  // ===========>>>>> ESTO LO AGREGUE PARA QUE PUEDE ACEPTAR CONSUGERENCIA EL ADMIN
                         .bodyValue(body)
                         .retrieve()
                         .bodyToMono(responseType)
                         .block()
         );
     }
+
+    public void putVoid(String url, Object body) {
+        executeWithTokenRetry(accessToken ->
+            webClient.put()
+                .uri(url)
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                //.bodyValue(body)
+                    .body(body != null ? BodyInserters.fromValue(body) : BodyInserters.empty())
+                .retrieve()
+                .toBodilessEntity()   // <-- NO ESPERA BODY
+                .block()
+        );
+    }
+
 
     /**
      * Ejecuta una llamada HTTP DELETE
@@ -277,4 +300,19 @@ public class WebApiCallerService {
     public interface ApiCall<T> {
         T execute(String accessToken) throws Exception;
     }
+    public String postCSVWithExplicitToken(String url, MultiValueMap<String, Object> body, String accessToken) {
+        try {
+            return webClient.post()
+                    .uri(url)
+                    .header("Authorization", "Bearer " + accessToken)
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(BodyInserters.fromMultipartData(body))
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();
+        } catch (Exception e) {
+            throw new RuntimeException("Error en postCSV asíncrono: " + e.getMessage(), e);
+        }
+    }
+
 }

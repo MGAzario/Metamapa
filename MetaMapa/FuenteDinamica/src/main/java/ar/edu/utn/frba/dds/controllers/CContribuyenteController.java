@@ -28,8 +28,7 @@ public class CContribuyenteController {
   @PostMapping
   public ResponseEntity<String> subirHecho(
       @RequestBody HechoDTO hecho,
-      @RequestParam Contenido tipo,
-      @RequestParam String contenido
+      @RequestParam Contenido tipo
   ) {
     contribuyenteService.subirHecho(hecho, tipo);
     return ResponseEntity.ok("Hecho subido correctamente.");

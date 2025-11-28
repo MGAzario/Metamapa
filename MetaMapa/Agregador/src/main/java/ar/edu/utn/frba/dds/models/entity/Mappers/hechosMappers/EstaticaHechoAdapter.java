@@ -31,7 +31,7 @@ public class EstaticaHechoAdapter implements HechoAdapter {
                     Hecho h = new Hecho();
                     h.setTitulo(dto.getTitulo());
                     h.setDescripcion(dto.getDescripcion());
-                    Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
+                    Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria()).get();
                     if(categoria != null){
                         h.setCategoria(categoria);
                     } else{
