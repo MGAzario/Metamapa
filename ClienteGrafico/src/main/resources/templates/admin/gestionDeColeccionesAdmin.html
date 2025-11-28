@@ -1,7 +1,7 @@
 <html th:replace="~{layout/base :: html}">
 
 <th:block th:fragment="extraCss">
-    <link th:href="@{/css/gestionDeColeccionesAdmin.css}" rel="stylesheet">
+    <link th:href="@{css/gestionDeColeccionesAdmin.css}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 </th:block>
 
@@ -22,7 +22,7 @@
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
                 <h5 class="card-title text-primary">Nueva Colección</h5>
-                <form th:action="@{/admin/crearColeccion}" th:object="${coleccionForm}" method="post" class="mt-4">
+                <form th:action="@{admin/crearColeccion}" th:object="${coleccionForm}" method="post" class="mt-4">
 
                     <!-- Nombre -->
                     <div class="mb-3">
@@ -202,7 +202,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <form id="formEliminar" th:action="@{/admin/eliminar/coleccion}" method="post">
+                    <form id="formEliminar" th:action="@{admin/eliminar/coleccion}" method="post">
                         <input type="hidden" name="handle" id="handleEliminar">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                         <button type="submit" class="btn btn-danger">Eliminar</button>
@@ -221,7 +221,7 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
 
-                <form th:action="@{/admin/editar/coleccion}" th:object="${coleccionForm}" method="post">
+                <form th:action="@{admin/editar/coleccion}" th:object="${coleccionForm}" method="post">
                     <div class="modal-body">
                         <input type="hidden" th:field="*{handle}" id="coleccionId">
 

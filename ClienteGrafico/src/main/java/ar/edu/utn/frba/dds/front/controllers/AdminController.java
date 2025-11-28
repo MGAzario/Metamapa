@@ -23,12 +23,12 @@ import java.util.UUID;
 @RequestMapping("/admin")
 public class AdminController {
 
-    AdminService adminService;
-    HechosService hechosService;
-    TaskStatusManager taskStatusManager;
+    private final AdminService adminService;
+    private final HechosService hechosService;
+    private final TaskStatusManager taskStatusManager;
 
     public AdminController(AdminService adminService,
-                            HechosService hechosService,
+                           HechosService hechosService,
                            TaskStatusManager taskStatusManager) {
         this.adminService = adminService;
         this.hechosService = hechosService;
@@ -39,12 +39,10 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String admin(Model model) {
         model.addAttribute("titulo", "Panel De Control");
-        //TODO crear estos metodos y probar si funca
-        //model.addAttribute("hechos", adminService.obtenerHechos().size());
-        //model.addAttribute("colecciones", adminService.obtenerColecciones().size());
+        model.addAttribute("cantHechos", hechosService.obtenerCantidadHechos());
+        model.addAttribute("cantColecciones", adminService.obtenerColecciones().size());
         model.addAttribute("solicitudes", adminService.obtenerSolicitudes());
         model.addAttribute("cantSolicitudes", adminService.obtenerSolicitudes().size());
-        //model.addAttribute("usuarios", adminService.obtenerUsuarios().size());
         return "admin/panelDeControlAdmin";
     }
 
@@ -69,31 +67,32 @@ public class AdminController {
         return "admin/gestionDeColeccionesAdmin";
     }
 
-
     @PostMapping("/crearColeccion")
-    @PreAuthorize("hasRole('ADMINSTRADOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String guardarColeccion(@ModelAttribute("coleccionForm") ColeccionForm form) {
         System.out.println(form);
         adminService.crearColeccion(form);
-        return "redirect:gestionarColecciones";
+        // redirect absoluto bajo /admin
+        return "redirect:/admin/gestionarColecciones";
     }
-
 
     @PostMapping("/eliminar/coleccion")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String eliminarColeccion(@RequestParam String handle) {
-        System.out.println("Handle" + handle);
+        System.out.println("Handle " + handle);
         adminService.eliminarColeccion(handle);
-        return "redirect:../gestionarColecciones";
+        // redirect absoluto bajo /admin
+        return "redirect:/admin/gestionarColecciones";
     }
 
     @PostMapping("/editar/coleccion")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String editarColeccion(@ModelAttribute("coleccionForm") ColeccionForm form) {
-        System.out.println("Form" + form);
+        System.out.println("Form " + form);
         adminService.editarColeccion(form);
-        return "redirect:../gestionarColecciones";
+        // redirect absoluto bajo /admin
+        return "redirect:/admin/gestionarColecciones";
     }
-
 
     @GetMapping("/gestionarHechos")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
@@ -105,7 +104,7 @@ public class AdminController {
 
     @PostMapping("/hecho/{id}/{estado}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    @ResponseBody // Agregado para que fetch reciba JSON o 200 OK, no HTML
+    @ResponseBody
     public ResponseEntity<?> gestionarHecho(@PathVariable Long id, @PathVariable String estado) {
         hechosService.gestionarHechos(id, estado);
         return ResponseEntity.ok().build();
@@ -114,12 +113,10 @@ public class AdminController {
     @PutMapping("/hecho/{id}/ACEPTADO_CON_SUGERENCIA")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     @ResponseBody
-    public ResponseEntity<?> aceptarConSugerencia( @PathVariable Long id, @RequestBody SugerenciaRequest texto) {
+    public ResponseEntity<?> aceptarConSugerencia(@PathVariable Long id, @RequestBody SugerenciaRequest texto) {
         String sugerenciaTexto = texto.getTexto();
 
-        // 🌟 LÍNEA DE PRUEBA 🌟
         System.out.println("✅ SUGERENCIA RECIBIDA EN CONTROLLER: " + sugerenciaTexto);
-        // ----------------------
 
         if (sugerenciaTexto == null || sugerenciaTexto.trim().isEmpty()) {
             return ResponseEntity.badRequest().body("El texto de la sugerencia es obligatorio");
@@ -129,15 +126,10 @@ public class AdminController {
             adminService.aceptarConSugerencia(id, sugerenciaTexto);
             return ResponseEntity.ok().body("Hecho aceptado con sugerencia correctamente.");
         } catch (Exception e) {
-
-            // 🌟 LÍNEA DE PRUEBA 🌟
             System.err.println("Error llamando al servicio externo: " + e.getMessage());
-
             return ResponseEntity.status(500).body("Error al comunicarse con el servicio externo: " + e.getMessage());
         }
     }
-
-
 
     @PostMapping("/importar")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
@@ -165,15 +157,13 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     @ResponseBody
     public ResponseEntity<?> checkStatus(@PathVariable String taskId) {
-        // Usamos el taskStatusManager que inyectaste en el constructor
         return ResponseEntity.ok(taskStatusManager.getStatus(taskId));
     }
 
-
     @GetMapping("/actualizar")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String actualizar(Model model) {
         adminService.actualizarFuentes();
-
         return "admin/gestionDeHechosAdmin";
     }
 
@@ -202,6 +192,4 @@ public class AdminController {
             return ResponseEntity.badRequest().body("Error al procesar la solicitud");
         }
     }
-
-
 }

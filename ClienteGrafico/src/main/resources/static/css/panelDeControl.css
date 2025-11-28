@@ -17,7 +17,7 @@ main h1 {
 
 .cards-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 20px;
     width: 100%;
     align-items: stretch;
@@ -123,12 +123,11 @@ main h1 {
 }
 
 .small-cards-container {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 20px;
-
-    align-items: stretch; /* para que todas las cards tengan la misma altura */
+    align-items: stretch;
 }
 
 .small-card {
@@ -141,27 +140,33 @@ main h1 {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    text-align: center;
     transition: transform 0.3s ease;
-    width: 100%; /* importante para que llene la columna */
+    width: 100%;
+    flex: 1;
+    padding: 15px 10px;
 }
 
 
 .small-card-title {
-    text-align: center;
+    font-size: 40px;
+    margin-bottom: 5px;
 }
 
 .small-card h2 {
-    margin: 10px 0;
     font-size: 18px;
+    margin: 5px 0 ;
+    line-height: 1.2;
     color: #2b2d42;
     font-weight: bold;
 }
 
 .small-card p {
-    font-size: 14px;
-    color: #444;
-    margin-bottom: 10px;
-    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px ;
+    line-height: 1.3;
+    padding: 0 10px;
+
 }
 
 .big-btn {

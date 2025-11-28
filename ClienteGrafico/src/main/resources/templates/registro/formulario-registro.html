@@ -9,7 +9,7 @@
             Estás registrándote como contribuyente
         </h4>
 
-        <form th:action="@{registro/crear}" th:object="${usuario}"  method="post" id="formRegistro">
+        <form th:action="@{/registro/crear}" th:object="${usuario}"  method="post" id="formRegistro">
             <div class="mb-3">
                 <label for="nombreUsuario" class="form-label">Nombre de Usuario *</label>
                 <input th:field="*{usuario}" type="text" class="form-control" id="nombreUsuario" required>

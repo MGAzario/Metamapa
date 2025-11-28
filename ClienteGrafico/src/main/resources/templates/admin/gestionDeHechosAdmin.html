@@ -15,18 +15,9 @@
     </section>
 
     <div class="mb-4 text-center d-flex flex-column flex-sm-row justify-content-center gap-2">
-<<<<<<< HEAD
-<<<<<<< HEAD
-        <a th:href="@{admin/actualizar}" class="btn btn-primary">
+        <!-- RUTA ABSOLUTA /admin/...  -->
+        <a th:href="@{/admin/actualizar}" class="btn btn-primary">
             <i class="fas fa-list-check me-1"></i> Actualizar Hechos
-=======
-        <a th:href="@{/admin/actualizar}" class="btn btn-primary">
-            <i class="fas fa-list-check me-1"></i> Ver Hechos
->>>>>>> parent of 7b22580 (cambios de maca)
-=======
-        <a th:href="@{/admin/actualizar}" class="btn btn-primary">
-            <i class="fas fa-list-check me-1"></i> Ver Hechos
->>>>>>> parent of 7b22580 (cambios de maca)
         </a>
         <a href="#importar" class="btn btn-secondary">
             <i class="fas fa-file-import me-1"></i> Importar CSV
@@ -59,7 +50,10 @@
                         <i class="fas fa-check me-1"></i> Aprobar
                     </button>
 
-                    <button type="button" class="btn btn-warning btn-sugerencia" data-bs-toggle="modal" data-bs-target="#modalSugerencias" th:attr="data-hecho-id=${hecho.id}">
+                    <button type="button" class="btn btn-warning btn-sugerencia"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalSugerencias"
+                            th:attr="data-hecho-id=${hecho.id}">
                         Aceptar con modificaciones
                     </button>
 
@@ -71,6 +65,7 @@
         </div>
     </div>
 
+    <!-- Modal ver hecho -->
     <div class="modal fade" id="modalVerHecho" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
@@ -92,6 +87,7 @@
         </div>
     </div>
 
+    <!-- Importar CSV -->
     <div id="importar" class="card shadow" style="max-width: 800px; margin: auto;">
         <div class="card-header bg-primary text-white">
             <h2 class="h6 m-0">Importar Hechos desde CSV</h2>
@@ -109,6 +105,7 @@
         </div>
     </div>
 
+    <!-- Modal sugerencias -->
     <div class="modal fade" id="modalSugerencias" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -135,23 +132,20 @@
         document.addEventListener("DOMContentLoaded", function () {
 
             /* ----------------------------------------------------- */
-            /* LOGICA DE IMPORTACIÓN (DELEGADA AL LAYOUT)            */
+            /* IMPORTAR CSV (POST /admin/importar)                   */
             /* ----------------------------------------------------- */
             const formImportar = document.getElementById('formImportar');
 
-            if(formImportar) {
+            if (formImportar) {
                 formImportar.addEventListener('submit', function(e) {
-                    e.preventDefault(); // 1. Evitar recarga
+                    e.preventDefault();
 
                     const formData = new FormData(this);
 
-                    // Headers CSRF
                     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
                     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
-
-                    // 2. Llamamos al endpoint ASYNC
-                    fetch('/admin/importar', {  // <--- RUTA CORREGIDA
+                    fetch('/admin/importar', {
                         method: 'POST',
                         headers: {
                             [csrfHeader]: csrfToken
@@ -159,12 +153,10 @@
                         body: formData
                     })
                         .then(response => {
-                            if(!response.ok) throw new Error("Error HTTP " + response.status);
+                            if (!response.ok) throw new Error("Error HTTP " + response.status);
                             return response.json();
                         })
                         .then(data => {
-                            // 3. ¡ESTO ES LA CLAVE!
-                            // Le pasamos la pelota al script global del Layout Base
                             if (window.registrarTareaEnBackground) {
                                 window.registrarTareaEnBackground(data.taskId);
                             } else {
@@ -179,10 +171,8 @@
             }
 
             /* ----------------------------------------------------- */
-            /* LÓGICA DE MODALES Y BOTONES (ESPECÍFICA DE ESTA PÁGINA) */
+            /* MODAL VER HECHO                                       */
             /* ----------------------------------------------------- */
-
-            // Modal Ver Hecho
             const modalVerHecho = document.getElementById('modalVerHecho');
             if (modalVerHecho) {
                 modalVerHecho.addEventListener('show.bs.modal', function (event) {
@@ -195,6 +185,9 @@
                 });
             }
 
+            /* ----------------------------------------------------- */
+            /* APROBAR / RECHAZAR (POST /admin/hecho/{id}/{estado})  */
+            /* ----------------------------------------------------- */
             function enviarEstado(id, estado) {
                 const csrfToken = document.querySelector('meta[name="_csrf"]').content;
                 const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
@@ -212,13 +205,20 @@
             }
 
             document.querySelectorAll('.btn-aprobar').forEach(boton => {
-                boton.addEventListener('click', () => enviarEstado(boton.getAttribute('data-id'), "ACEPTADO"));
+                boton.addEventListener('click', () =>
+                    enviarEstado(boton.getAttribute('data-id'), "ACEPTADO")
+                );
             });
 
             document.querySelectorAll('.btn-rechazar').forEach(boton => {
-                boton.addEventListener('click', () => enviarEstado(boton.getAttribute('data-id'), "RECHAZADO"));
+                boton.addEventListener('click', () =>
+                    enviarEstado(boton.getAttribute('data-id'), "RECHAZADO")
+                );
             });
 
+            /* ----------------------------------------------------- */
+            /* ACEPTAR CON SUGERENCIA (PUT /admin/hecho/{id}/...)    */
+            /* ----------------------------------------------------- */
             let hechoIdSeleccionado = null;
             document.querySelectorAll('.btn-sugerencia').forEach(boton => {
                 boton.addEventListener('click', () => {
@@ -230,7 +230,10 @@
             if (btnConfirmar) {
                 btnConfirmar.addEventListener('click', () => {
                     const sugerenciaTexto = document.getElementById('textoSugerencia').value.trim();
-                    if (!sugerenciaTexto) { alert("Debe escribir una sugerencia."); return; }
+                    if (!sugerenciaTexto) {
+                        alert("Debe escribir una sugerencia.");
+                        return;
+                    }
 
                     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
                     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
@@ -245,8 +248,11 @@
                         credentials: "include"
                     })
                         .then(r => {
-                            if (r.ok) location.reload();
-                            else console.error("Error al guardar sugerencia", r);
+                            if (r.ok) {
+                                location.reload();
+                            } else {
+                                console.error("Error al guardar sugerencia", r);
+                            }
                         })
                         .catch(err => console.error("Error:", err));
                 });
