@@ -23,7 +23,7 @@ public class LoginService{
     public LoginService(WebClient.Builder builder) {
         this.webClient = builder.baseUrl("http://localhost:8087").build();
     }
-    
+
     public Mono<Void> login(String email, String password) {
         Map<String, String> loginRequest = Map.of(
                 "\"email\"", email,
