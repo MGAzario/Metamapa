@@ -13,7 +13,7 @@ Sistema de microservicios en **Java 17 + Spring Boot 3**, cada uno con su propio
 | Agregador | `MetaMapa/Agregador` | Consume las fuentes, normaliza los hechos, arma colecciones y aplica algoritmos de consenso (mayoría simple, mayoría absoluta, múltiples menciones). Expone API REST y GraphQL. |
 | Fuente estática | `MetaMapa/FuenteEstatica` | Importa hechos desde archivos CSV. |
 | Fuente dinámica | `MetaMapa/FuenteDinamica` | Hechos cargados por contribuyentes, con plazo de edición y moderación. |
-| Fuente proxy | `MetaMapa/FuenteProxy`, `MetaMapa/FuenteProxyRefactor` | Integra APIs externas (API de la cátedra y otras instancias de MetaMapa). |
+| Fuente proxy | `MetaMapa/FuenteProxy` | Integra APIs externas (API de la cátedra y otras instancias de MetaMapa). |
 | Estadística | `MetaMapa/Estadistica` | Calcula estadísticas (provincia y categoría con más hechos, franja horaria, etc.) y las exporta a CSV. |
 | Login | `MetaMapa/Login` | Usuarios, roles y autenticación con JWT (access + refresh token). |
 | Cliente gráfico | `ClienteGrafico` | Front web con Thymeleaf y Spring Security: mapa de hechos, colecciones, carga de hechos y panel de administración. |
