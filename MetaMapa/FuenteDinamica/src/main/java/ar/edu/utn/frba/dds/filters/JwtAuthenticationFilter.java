@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.filters;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -15,6 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Collections;
 
+@Slf4j
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -28,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        System.out.println("Entrando al doFilterInternal");
+        log.debug("Entrando al doFilterInternal");
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
@@ -37,19 +40,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Claims claims = jwtUtil.getClaims(token);
                 String username = claims.getSubject();
                 String rol = claims.get("rol", String.class);
-                System.out.println("ROL: " + rol);
+                log.debug("ROL: " + rol);
                 String authority = rol.startsWith("ROLE_") ? rol : "ROLE_" + rol;
-                System.out.println("Authority asignada: " + authority);
+                log.debug("Authority asignada: " + authority);
                 var authorities = Collections.singletonList(
                         new SimpleGrantedAuthority(authority)
                 );
-                System.out.println("Authorities: " + authorities);
+                log.debug("Authorities: " + authorities);
 
                 var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(auth);
 
             } catch (Exception e) {
-                System.out.println("ERROR: " + e.getMessage());
+                log.debug("ERROR: " + e.getMessage());
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido o expirado");
                 return;
             }

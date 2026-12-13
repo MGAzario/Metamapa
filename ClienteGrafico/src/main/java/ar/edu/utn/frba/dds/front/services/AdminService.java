@@ -71,11 +71,11 @@ public class AdminService {
                     accessToken
             );
 
-            System.out.println("Respuesta Backend: " + response);
+            log.debug("Respuesta Backend: " + response);
             taskStatusManager.finalizar(taskId);
 
         } catch (Exception e) {
-            System.err.println("Error async: " + e.getMessage());
+            log.error("Error async: " + e.getMessage());
             taskStatusManager.error(taskId, "Error al importar: " + e.getMessage());
         }
     }
@@ -100,7 +100,7 @@ public class AdminService {
     public List<ColeccionDTO> obtenerColecciones(){
         List<ColeccionDTO> lista = webApiCallerService.getList(
             agregador+"/atributos/colecciones",ColeccionDTO.class);
-        lista.forEach(c -> System.out.println("DTO del back: " + c));
+        lista.forEach(c -> log.debug("DTO del back: " + c));
         return lista;
     }
 
@@ -111,13 +111,13 @@ public class AdminService {
             if (nombre != null) {
               fuente.setNombre(StringUtils.capitalize(nombre.toLowerCase()));
             }
-            System.out.println(fuente.getNombre());
+            log.debug("{}", fuente.getNombre());
         }
         return fuentes;
     }
 
     public void eliminarColeccion(String handle){
-        System.out.println("Handle: " + handle);
+        log.debug("Handle: " + handle);
         webApiCallerService.delete(agregador+"/admin/delete/"+handle);
     }
 
@@ -159,7 +159,7 @@ public class AdminService {
         SugerenciaRequest request = new SugerenciaRequest();
         request.setTexto(texto);
 
-        System.out.println("➡ Enviando sugerencia al servicio externo: " + texto);
+        log.debug("➡ Enviando sugerencia al servicio externo: " + texto);
 
         webApiCallerService.putVoid(
             dinamica + "/api/administrador/revisar/" + id + "/ACEPTADO_CON_SUGERENCIA",

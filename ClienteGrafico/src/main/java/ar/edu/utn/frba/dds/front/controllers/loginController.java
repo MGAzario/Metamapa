@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.front.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.front.Exceptions.DuplicateUserException;
 import ar.edu.utn.frba.dds.front.Exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front.models.dto.AuthResponseDTO;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+@Slf4j
 @Controller
 @RequestMapping("/login")
 @RequiredArgsConstructor
@@ -36,7 +39,7 @@ public class loginController {
                         BindingResult bindingResult,
                         Model model,
                         RedirectAttributes redirectAttributes){
-        System.out.println("LoginDTO: " + loginDTO.getUsername());
+        log.debug("LoginDTO: " + loginDTO.getUsername());
         try {
             AuthResponseDTO usuarioLogueado = usuarioService.login(loginDTO);
             redirectAttributes.addFlashAttribute("nombreUsuario", loginDTO.getUsername());

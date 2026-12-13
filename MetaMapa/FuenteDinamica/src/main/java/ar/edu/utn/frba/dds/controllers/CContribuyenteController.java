@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.Services.IContribuyenteService;
 import ar.edu.utn.frba.dds.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.dtos.outputs.HechoOutputDto;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/contribuyente")
 @RequiredArgsConstructor
@@ -36,7 +39,7 @@ public class CContribuyenteController {
 
   @PutMapping("/{id}")
   public ResponseEntity<String> editarHecho(@PathVariable Long id, @RequestBody HechoDTO hechoModificado) {
-    System.out.println(hechoModificado);
+    log.debug("{}", hechoModificado);
     Hecho original = contribuyenteService.buscarHechoPorId(id);
     if (original == null) {
       return ResponseEntity.notFound().build();

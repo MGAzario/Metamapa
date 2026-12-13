@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.services;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dto.UsuarioDTO;
 import ar.edu.utn.frba.dds.exceptions.DuplicateUserException;
 import ar.edu.utn.frba.dds.exceptions.ValidationException;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class UsuarioService {
     @Autowired
@@ -32,7 +35,7 @@ public class UsuarioService {
     }
 
   public Long obtenerIdUsuario(String usuario){
-      System.out.println(usuarioRepository.findIdByNombreUsuario(usuario));
+      log.debug("{}", usuarioRepository.findIdByNombreUsuario(usuario));
 
       return usuarioRepository.findIdByNombreUsuario(usuario).orElseThrow(() -> new NoSuchElementException("No existe usuario: " + usuario));
   }

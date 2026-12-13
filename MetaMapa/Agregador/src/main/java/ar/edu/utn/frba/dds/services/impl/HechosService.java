@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.services.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.config.FuenteInfo;
 import ar.edu.utn.frba.dds.config.FuentesConfig;
 import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoDinamicaDTO;
@@ -36,6 +38,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
+@Slf4j
 @Service
 public class HechosService implements IHechosService {
 
@@ -84,7 +87,7 @@ public class HechosService implements IHechosService {
     }
     /*
     public void actualizarFuentes() {
-        System.out.printf("Actualizando...");
+        log.debug(String.format("Actualizando..."));
 
         List<Map.Entry<String, FuenteInfo>> fuentesAProcesar = new ArrayList<>();
 
@@ -97,20 +100,20 @@ public class HechosService implements IHechosService {
 
             // Saltar MetaMapa (tipo PROXY)
             if ("PROXY".equalsIgnoreCase(info.getTipo())) {
-                System.out.println("⏩ Saltando fuente MetaMapa: " + nombre);
+                log.debug("⏩ Saltando fuente MetaMapa: " + nombre);
                 continue;
             }
-            System.out.println(nombre);
+            log.debug("{}", nombre);
             try {
                 // Obtener la fuente de BD o crearla si no existe
                 Fuente fuenteDB = fuenteRepository.findByNombre(nombre)
                         .orElseGet(() -> {
-                            System.out.println("✨ Creando nueva entidad Fuente: " + nombre);
+                            log.debug("✨ Creando nueva entidad Fuente: " + nombre);
                             Fuente nuevaFuente = new Fuente();
                             nuevaFuente.setNombre(nombre);
                             return fuenteRepository.save(nuevaFuente);
                         });
-                System.out.println(nombre + " - " + fuenteDB.getNombre());
+                log.debug("{}", nombre + " - " + fuenteDB.getNombre());
 
                 // Llamada al servicio externo
 
@@ -145,12 +148,12 @@ public class HechosService implements IHechosService {
                             hechoRepository.saveAll(existentes);
                             hechoRepository.saveAll(nuevos);
                         })
-                        .doOnError(err -> System.err.println("❌ Error en stream de hechos: " + err.getMessage()))
+                        .doOnError(err -> log.error("❌ Error en stream de hechos: " + err.getMessage()))
                         .block(); // Esperamos a que termine todo
                 fuenteRepository.save(fuenteDB);
                 coleccionesService.recalcularColeccion(nuevos, fuenteDB);
             } catch (Exception e) {
-                System.err.println("❌ Error procesando la fuente " + info.getUrl() + ": " + e.getMessage());
+                log.error("❌ Error procesando la fuente " + info.getUrl() + ": " + e.getMessage());
             }
 
         }

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.models.entity;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.models.entity.criterios.ColeccionCriterio;
 
 import ar.edu.utn.frba.dds.models.entity.consenso.AlgoConsenso;
@@ -15,6 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@Slf4j
 @Getter
 @Setter
 @AllArgsConstructor
@@ -94,7 +97,7 @@ public class Coleccion {
     public void agregarHechosQueCumplen(List<Hecho> hechos){
 
         for (Hecho hecho : hechos) {
-            System.out.println("Verificando si cumple");
+            log.debug("Verificando si cumple");
             boolean cumpleTodos = this.criterios.stream()
                     .allMatch(criterio -> criterio.matches(hecho));
 

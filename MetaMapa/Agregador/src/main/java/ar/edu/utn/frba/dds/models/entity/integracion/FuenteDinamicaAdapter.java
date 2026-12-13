@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.models.entity.integracion;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoUniversalDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -9,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@Slf4j
 @Component
 public class FuenteDinamicaAdapter implements IFuenteDatos {
     private final RestTemplate restTemplate;
@@ -26,7 +29,7 @@ public class FuenteDinamicaAdapter implements IFuenteDatos {
             HechoUniversalDTO[] respuesta = restTemplate.getForObject(url+"/administrador/aceptados", HechoUniversalDTO[].class);
             return Arrays.asList(respuesta);
         } catch (Exception e) {
-            System.err.println("Error en Dinamica Adapter: " + e.getMessage());
+            log.error("Error en Dinamica Adapter: " + e.getMessage());
             return new ArrayList<>();
         }
     }

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.services.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.PaginacionRequest;
 import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoDTO;
 import ar.edu.utn.frba.dds.dtos.response.HechosPageResponse;
@@ -48,6 +50,7 @@ import java.util.stream.Stream;
 
 import static java.lang.Math.min;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -68,7 +71,7 @@ public class ColeccionesService implements IColeccionesService {
     @Transactional
     @Override
     public ColeccionOutputDTO crearColeccion(ColeccionForm dto) {
-        System.out.println(dto);
+        log.debug("{}", dto);
         Coleccion coleccion = new Coleccion();
 
         // 1. Seteos Básicos
@@ -109,13 +112,13 @@ public class ColeccionesService implements IColeccionesService {
             // Esto hace una sola consulta SQL optimizada.
             List<Hecho> hechosCandidatos = hechosRepository.findDistinctByFuentesIn(fuentesSeleccionadas);
 
-            System.out.println("Hechos candidatos encontrados: " + hechosCandidatos.size());
+            log.debug("Hechos candidatos encontrados: " + hechosCandidatos.size());
 
             // Ahora delegamos a tu lógica de dominio que filtra por fecha, keyword, etc.
             coleccion.agregarHechosQueCumplen(hechosCandidatos);
         }
 
-        System.out.println("Hechos finales en la coleccion: " + coleccion.getHechosColeccion().size());
+        log.debug("Hechos finales en la coleccion: " + coleccion.getHechosColeccion().size());
         coleccionRepository.save(coleccion);
 
         return ColeccionMapper.toDTO(coleccion);

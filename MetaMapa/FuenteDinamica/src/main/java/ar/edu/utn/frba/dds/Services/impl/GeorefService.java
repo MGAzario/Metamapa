@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.Services.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.GeorefDireccionDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -14,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class GeorefService {
 
@@ -39,7 +42,7 @@ public class GeorefService {
                             status -> !status.is2xxSuccessful(),
                             clientResponse -> clientResponse.bodyToMono(String.class)
                                     .flatMap(body -> {
-                                        System.out.println("Error Georef: status=" + clientResponse.statusCode() + " body=" + body);
+                                        log.error("Error Georef: status=" + clientResponse.statusCode() + " body=" + body);
                                         return Mono.error(new RuntimeException("Error remoto"));
                                     })
                     )
@@ -124,7 +127,7 @@ public class GeorefService {
 
             return new ArrayList<>(unique.values());
         } catch (Exception e) {
-            System.out.println("Excepción llamando a Georef: " + e.getMessage());
+            log.error("Excepción llamando a Georef: " + e.getMessage());
             return List.of();
         }
     }

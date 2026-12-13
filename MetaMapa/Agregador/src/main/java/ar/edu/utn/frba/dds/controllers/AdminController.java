@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 
 import ar.edu.utn.frba.dds.dtos.request.*;
 import ar.edu.utn.frba.dds.dtos.response.ColeccionOutputDTO;
@@ -22,6 +24,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
+@Slf4j
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
@@ -59,9 +62,9 @@ public class AdminController {
     @Transactional
     @DeleteMapping("/delete/{handle}")
     public ResponseEntity<?> eliminarColeccion(@PathVariable String handle) {
-        System.out.println("Eliminando el coleccion " + handle);
+        log.debug("Eliminando el coleccion " + handle);
       try {
-          System.out.println("Eliminando el coleccion " + handle);
+          log.debug("Eliminando el coleccion " + handle);
         coleccionesService.eliminarColeccion(handle);
         return ResponseEntity.ok().build();
       } catch (jakarta.persistence.EntityNotFoundException e) {
@@ -78,7 +81,7 @@ public class AdminController {
     public ResponseEntity<?> importarHechos(@PathVariable String handle) {
         try {
             String hayHechos = hechosService.importarDeColeccion(handle);
-            System.out.println(hayHechos);
+            log.debug("{}", hayHechos);
             return ResponseEntity.ok("Hechos importados correctamente");
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());

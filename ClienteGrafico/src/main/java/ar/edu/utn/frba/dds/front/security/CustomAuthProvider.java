@@ -33,7 +33,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
         String username = authentication.getName();
         String password = authentication.getCredentials().toString();
-        System.out.println("Username: " + username);
+        log.debug("Username: " + username);
 
         try {
             // Llamada a servicio externo para obtener tokens
@@ -59,7 +59,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
             List<GrantedAuthority> authorities = new ArrayList<>();
             authorities.add(new SimpleGrantedAuthority("ROLE_" + rol));
-            System.out.println(request.getSession().getAttribute("rol"));
+            log.debug("{}", request.getSession().getAttribute("rol"));
             return new UsernamePasswordAuthenticationToken(username, password, authorities);
 
         } catch (RuntimeException e) {

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.services.Impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.outputs.HechosOutputDTO;
 import ar.edu.utn.frba.dds.models.entities.Hecho;
 import ar.edu.utn.frba.dds.models.entities.importador.IImportador;
@@ -13,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class ImportadorService implements IImportadorService {
 
@@ -26,12 +29,12 @@ public class ImportadorService implements IImportadorService {
     @Override
     @Transactional
     public void importar(MultipartFile file) throws Exception {
-        System.out.println("Importando archivo CSV");
+        log.debug("Importando archivo CSV");
 
         List<Hecho> hechosImportados = importador.importar(file.getInputStream());
         if (hechosImportados.isEmpty()) {
             this.hechosPendientes = false;
-            System.out.println("No se importaron hechos.");
+            log.debug("No se importaron hechos.");
             return;
         }
 
@@ -83,14 +86,14 @@ public class ImportadorService implements IImportadorService {
         }
 
         this.hechosPendientes = huboCambios;
-        System.out.println("Importación terminada. Hechos actualizados o nuevos: " + hechosParaGuardar.size());
+        log.debug("Importación terminada. Hechos actualizados o nuevos: " + hechosParaGuardar.size());
     }
 
 
     @Override
     public List<HechosOutputDTO> buscarTodos() {
         Optional<List<Hecho>> hechosNuevos = hechosRepository.findAllByModificado(true);
-        System.out.println(hechosNuevos.get().size());
+        log.debug("{}", hechosNuevos.get().size());
         List<HechosOutputDTO> hechosOutputDTOs = new ArrayList<>();
         if (hechosNuevos.isPresent()) {
             for (Hecho hecho : hechosNuevos.get()) {

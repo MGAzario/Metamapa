@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.SugerenciaRequest;
 import ar.edu.utn.frba.dds.dtos.outputs.HechoOutputDto;
 import ar.edu.utn.frba.dds.dtos.outputs.HechosAceptadosDTO;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/administrador")
 @RequiredArgsConstructor
@@ -65,7 +68,7 @@ public class CAdministradorController {
   @GetMapping("/aceptados")
   public List<HechosAceptadosDTO> hechosAcepatdos() {
       List<HechosAceptadosDTO> hechosAceptadosDTOS = administradorService.getHechosAceptados();
-      System.out.println(hechosAceptadosDTOS);
+      log.debug("{}", hechosAceptadosDTOS);
       return hechosAceptadosDTOS; }
 }
 

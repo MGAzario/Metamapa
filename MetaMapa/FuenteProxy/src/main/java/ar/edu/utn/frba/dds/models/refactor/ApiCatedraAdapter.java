@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.models.refactor;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.models.dtos.inputs.CatedraDesastresWrapper;
 import ar.edu.utn.frba.dds.models.dtos.inputs.HechoInputDTOCatedra;
 import ar.edu.utn.frba.dds.models.dtos.outputs.HechoOutputDto;
@@ -22,6 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 public class ApiCatedraAdapter implements IProveedorExterno {
     private static final int CONCURRENCIA = 20;
@@ -56,7 +59,7 @@ public class ApiCatedraAdapter implements IProveedorExterno {
                 resultadoFinal.addAll(mapear(primeraPagina.getData()));
 
                 int totalPaginas = primeraPagina.getLastPage();
-                System.out.println("Total páginas a procesar: " + totalPaginas);
+                log.debug("Total páginas a procesar: " + totalPaginas);
 
                 // PASO 2: Si hay más páginas, las traemos en PARALELO
                 if (totalPaginas > 1) {
@@ -68,7 +71,7 @@ public class ApiCatedraAdapter implements IProveedorExterno {
                                 return fetchPagina(numeroPagina, token)
                                         .map(wrapper -> mapear(wrapper.getData()))
                                         .onErrorResume(e -> {
-                                            System.err.println("Error en pag " + numeroPagina + ": " + e.getMessage());
+                                            log.error("Error en pag " + numeroPagina + ": " + e.getMessage());
                                             return Mono.just(new ArrayList<>()); // Retornar lista vacía si falla
                                         });
                             }, CONCURRENCIA) // <--- AQUÍ ESTÁ LA MAGIA: Solo 'CONCURRENCIA' hilos a la vez
@@ -84,10 +87,10 @@ public class ApiCatedraAdapter implements IProveedorExterno {
             }
 
         } catch (Exception e) {
-            System.err.println("Error fatal en carga masiva: " + e.getMessage());
+            log.error("Error fatal en carga masiva: " + e.getMessage());
         }
 
-        System.out.println("Carga finalizada. Total: " + resultadoFinal.size() + " en " + (System.currentTimeMillis() - inicio) + "ms");
+        log.debug("Carga finalizada. Total: " + resultadoFinal.size() + " en " + (System.currentTimeMillis() - inicio) + "ms");
         return resultadoFinal;
     }
 
@@ -121,7 +124,7 @@ public class ApiCatedraAdapter implements IProveedorExterno {
                 return response.getData().getAccessToken();
             }
         } catch (Exception e) {
-            System.err.println("Error Auth Cátedra: " + e.getMessage());
+            log.error("Error Auth Cátedra: " + e.getMessage());
         }
         return null;
     }

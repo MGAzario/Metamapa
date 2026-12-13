@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.models.entities.stats.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.inputs.StatsFilterDTO;
 import ar.edu.utn.frba.dds.dtos.inputs.StatsInputDTO;
 import ar.edu.utn.frba.dds.dtos.outputs.StatsOutputDTO;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.*;
 
+@Slf4j
 @EqualsAndHashCode(callSuper = true)
 @Component
 @Data
@@ -49,7 +52,7 @@ public class ProvinciaConMasHechos extends StatBase {
             this.setFiltro(coleccionBuscada);
             this.setFechaEstadistica(LocalDate.now());
         } else {
-            System.out.println("La colección seleccionada no existe en los datos del agregador");
+            log.debug("La colección seleccionada no existe en los datos del agregador");
         }
 
     }

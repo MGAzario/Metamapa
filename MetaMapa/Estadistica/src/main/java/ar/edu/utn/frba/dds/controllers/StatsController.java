@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 
 import ar.edu.utn.frba.dds.dtos.inputs.StatsFilterDTO;
 import ar.edu.utn.frba.dds.dtos.inputs.StatsInputDTO;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.Set;
 
+@Slf4j
 @RestController
 @RequestMapping()
 public class StatsController {
@@ -58,7 +61,7 @@ public class StatsController {
             return ResponseEntity.badRequest().body("No se enviaron colecciones");
         }
 
-        System.out.println("Colecciones recibidas:");
+        log.debug("Colecciones recibidas:");
         Set<Coleccion> colecciones = statsInputDTO.getColecciones();
         statsService.pruebaStats(statsInputDTO);
 

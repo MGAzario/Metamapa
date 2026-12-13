@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.config;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.filters.JwtAuthenticationFilter;
 import ar.edu.utn.frba.dds.services.LoginService;
 import ar.edu.utn.frba.dds.utils.JwtUtil;
@@ -15,6 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import jakarta.servlet.http.HttpServletResponse;
 
 
+@Slf4j
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -27,7 +30,7 @@ public class SecurityConfig {
 
     @Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
-		System.out.println("=== CONFIGURANDO SECURITY ===");
+		log.debug("=== CONFIGURANDO SECURITY ===");
 
     http
         .csrf(AbstractHttpConfigurer::disable)

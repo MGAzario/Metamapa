@@ -62,7 +62,7 @@ public class GestionUsuariosApiService {
 
     public AuthResponseDTO login(String username, String password) {
         try {
-            System.out.println("username: " + username);
+            log.debug("username: " + username);
             AuthResponseDTO response = webClient
                     .post()
                     .uri(authServiceUrl + "/auth")
@@ -88,7 +88,7 @@ public class GestionUsuariosApiService {
     }
 
     public Rol getRol(String username) {
-        System.out.println("username que le mando al post: " + username);
+        log.debug("username que le mando al post: " + username);
         try {
             Rol response = webApiCallerService.post(
                     authServiceUrl + "/auth/user/roles-permisos", username,

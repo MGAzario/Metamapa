@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.front.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.front.services.ColeccionService;
 import ar.edu.utn.frba.dds.front.services.HechosService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+@Slf4j
 @Controller
 @AllArgsConstructor
 public class HomeController {
@@ -25,7 +28,7 @@ public class HomeController {
         model.addAttribute("coleccionesDestacadas", coleccionesService.obtenerColeccionesRandom());
         model.addAttribute("titulo", "MetaMapa - Inicio");
         model.addAttribute("hechosMapa", hechosService.obtenerHechosRandom());
-        System.out.println("hechosMapa"+hechosService.obtenerHechosRandom());
+        log.debug("hechosMapa"+hechosService.obtenerHechosRandom());
         return "landing/home"; // busca en templates/landing/home.html
     }
 

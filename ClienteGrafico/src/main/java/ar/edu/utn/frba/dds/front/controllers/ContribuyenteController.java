@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.front.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.front.models.dto.HechoDTO;
 import ar.edu.utn.frba.dds.front.models.dto.HechoForm;
@@ -21,6 +23,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Controller
 @RequestMapping("/contribuyente")
 public class ContribuyenteController {
@@ -93,7 +96,7 @@ public class ContribuyenteController {
             contribuyenteService.enviarSolicitud(idHecho, fundamento);
             return ResponseEntity.ok("Solicitud enviada correctamente.");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error al enviar la solicitud.");
         }

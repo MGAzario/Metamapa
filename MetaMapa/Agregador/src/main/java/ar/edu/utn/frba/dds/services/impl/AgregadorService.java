@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.services.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dtos.request.Hechos.HechoUniversalDTO;
 import ar.edu.utn.frba.dds.dtos.response.HechoOutputDTO;
 import ar.edu.utn.frba.dds.models.entity.Categoria;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class AgregadorService {
 
@@ -121,7 +124,7 @@ public class AgregadorService {
             hechosRepository.saveAll(listaParaGuardar);
             hechosRepository.flush();
 
-            System.out.println("Procesados " + dtos.size() + " hechos en " + (System.currentTimeMillis() - start) + "ms");
+            log.debug("Procesados " + dtos.size() + " hechos en " + (System.currentTimeMillis() - start) + "ms");
         }
     }
 
@@ -146,7 +149,7 @@ public class AgregadorService {
 
         if (!nuevasFuentesParaGuardar.isEmpty()) {
             fuenteRepository.saveAll(nuevasFuentesParaGuardar);
-            System.out.println("Se detectaron y guardaron " + nuevasFuentesParaGuardar.size() + " nuevas fuentes.");
+            log.debug("Se detectaron y guardaron " + nuevasFuentesParaGuardar.size() + " nuevas fuentes.");
         }
     }
 

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.models.entity.criterios.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.models.entity.criterios.ColeccionCriterio;
 import ar.edu.utn.frba.dds.models.entity.Hecho;
 import jakarta.persistence.DiscriminatorValue;
@@ -9,6 +11,7 @@ import lombok.Setter;
 
 
 import java.time.LocalDate;
+@Slf4j
 @Getter
 @Setter
 @Entity
@@ -18,9 +21,9 @@ public class CriterioFechaEntre extends ColeccionCriterio {
 
   @Override public boolean matches(Hecho h) {
     var f = h.getFechaDelHecho();
-      System.out.println("Desde: " + desde);
-      System.out.println("Hasta: " + hasta);
-      System.out.println("Fecha del Hecho: " + h.getFechaDelHecho());
+      log.debug("Desde: " + desde);
+      log.debug("Hasta: " + hasta);
+      log.debug("Fecha del Hecho: " + h.getFechaDelHecho());
     if (f == null) return false;
     if (desde != null && f.isBefore(desde)) return false;
     if (hasta != null && f.isAfter(hasta)) return false;

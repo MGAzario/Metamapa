@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.front.controllers;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.front.models.dto.ColeccionForm;
 import ar.edu.utn.frba.dds.front.models.dto.SolicitudEliminacionDTO;
@@ -19,6 +21,7 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
@@ -70,7 +73,7 @@ public class AdminController {
     @PostMapping("/crearColeccion")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String guardarColeccion(@ModelAttribute("coleccionForm") ColeccionForm form) {
-        System.out.println(form);
+        log.debug("{}", form);
         adminService.crearColeccion(form);
         // redirect absoluto bajo /admin
         return "redirect:/admin/gestionarColecciones";
@@ -79,7 +82,7 @@ public class AdminController {
     @PostMapping("/eliminar/coleccion")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String eliminarColeccion(@RequestParam String handle) {
-        System.out.println("Handle " + handle);
+        log.debug("Handle " + handle);
         adminService.eliminarColeccion(handle);
         // redirect absoluto bajo /admin
         return "redirect:/admin/gestionarColecciones";
@@ -88,7 +91,7 @@ public class AdminController {
     @PostMapping("/editar/coleccion")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String editarColeccion(@ModelAttribute("coleccionForm") ColeccionForm form) {
-        System.out.println("Form " + form);
+        log.debug("Form " + form);
         adminService.editarColeccion(form);
         // redirect absoluto bajo /admin
         return "redirect:/admin/gestionarColecciones";
@@ -116,7 +119,7 @@ public class AdminController {
     public ResponseEntity<?> aceptarConSugerencia(@PathVariable Long id, @RequestBody SugerenciaRequest texto) {
         String sugerenciaTexto = texto.getTexto();
 
-        System.out.println("✅ SUGERENCIA RECIBIDA EN CONTROLLER: " + sugerenciaTexto);
+        log.debug("✅ SUGERENCIA RECIBIDA EN CONTROLLER: " + sugerenciaTexto);
 
         if (sugerenciaTexto == null || sugerenciaTexto.trim().isEmpty()) {
             return ResponseEntity.badRequest().body("El texto de la sugerencia es obligatorio");
@@ -126,7 +129,7 @@ public class AdminController {
             adminService.aceptarConSugerencia(id, sugerenciaTexto);
             return ResponseEntity.ok().body("Hecho aceptado con sugerencia correctamente.");
         } catch (Exception e) {
-            System.err.println("Error llamando al servicio externo: " + e.getMessage());
+            log.error("Error llamando al servicio externo: " + e.getMessage());
             return ResponseEntity.status(500).body("Error al comunicarse con el servicio externo: " + e.getMessage());
         }
     }

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.services;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.dto.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.dds.exceptions.NotFoundException;
 import ar.edu.utn.frba.dds.models.entities.Rol;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class LoginService {
 
@@ -28,14 +31,14 @@ public class LoginService {
 
     public Usuario autenticarUsuario(String username, String password) {
         Optional<Usuario> usuarioOpt = usuariosRepository.findByNombreUsuario(username);
-        System.out.println("Usuario autenticado: " + usuarioOpt);
+        log.debug("Usuario autenticado: " + usuarioOpt);
         if (usuarioOpt.isEmpty()) {
-            System.out.println("usuario no encontrado");
+            log.debug("usuario no encontrado");
             throw new NotFoundException("Usuario", username);
         }
         Usuario usuario = usuarioOpt.get(); // Verificar la contraseña usando BCrypt
         if (!password.equals(usuario.getContrasenia())) {
-            System.out.println("contrasenia no valida");
+            log.debug("contrasenia no valida");
             throw new NotFoundException("Usuario", username);
         }
         return usuario;

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.front.services;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.front.models.dto.*;
 import ar.edu.utn.frba.dds.front.services.internal.WebApiCallerService;
 
@@ -18,6 +20,7 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.util.StringUtils;
 import java.nio.file.*;
 
+@Slf4j
 @Service
 public class ContribuyenteService {
     private final WebApiCallerService webApiCallerService;
@@ -60,7 +63,7 @@ public class ContribuyenteService {
     public void guardarHecho(HechoForm form, String username) throws IOException {
         String urlUsuario = "";
         Long contribuyente = null;
-        System.out.println(username);
+        log.debug("{}", username);
         if (!Objects.equals(username, "anonymousUser")) {
           urlUsuario =  appUsuario + "/query/getID/"+username;
           contribuyente = webApiCallerService.getWithoutAuth(urlUsuario, Long.class);
@@ -111,13 +114,13 @@ public class ContribuyenteService {
     }
 
     public boolean editarHecho(Long id, HechoDTO hechoEditado) {
-        System.out.println(id);
+        log.debug("{}", id);
         try {
             String url = fuenteDinamica + "/api/contribuyente/" + id;
             webApiCallerService.put(url, hechoEditado, String.class);
             return true;
         } catch (Exception e) {
-            System.out.println("Error editando hecho");
+            log.error("Error editando hecho");
             return false;
         }
     }
@@ -144,10 +147,10 @@ public class ContribuyenteService {
         String q = URLEncoder.encode(texto.trim(), StandardCharsets.UTF_8);
         String url = fuenteDinamica + "/api/georef/autocomplete?texto=" + q + "&max=" + max;
         try {
-            System.out.println("[Front->Dinamica] GET " + url + " (sin auth)");
+            log.debug("[Front->Dinamica] GET " + url + " (sin auth)");
             return webApiCallerService.getListWithoutAuth(url, GeorefDireccionDTO.class);
         } catch (Exception e) {
-            System.out.println("[Front->Dinamica] Error llamando a georef dinamica: " + e.getMessage());
+            log.error("[Front->Dinamica] Error llamando a georef dinamica: " + e.getMessage());
             return List.of();
         }
     }

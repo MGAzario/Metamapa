@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.models.entities.exporterCSV.impl;
 
+import lombok.extern.slf4j.Slf4j;
+
 import ar.edu.utn.frba.dds.models.entities.exporterCSV.IExportAdapter;
 import ar.edu.utn.frba.dds.models.entities.stats.IStat;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+@Slf4j
 @Component
 public class ExportCSVAdapter implements IExportAdapter {
 
@@ -31,7 +34,7 @@ public class ExportCSVAdapter implements IExportAdapter {
 
         try{exportCSV.exportCSV(path, csvData);}
         catch(Exception e){
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
     }
 }

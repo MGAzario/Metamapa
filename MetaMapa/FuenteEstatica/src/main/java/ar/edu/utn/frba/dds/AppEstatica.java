@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds;
 
+import lombok.extern.slf4j.Slf4j;
+
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -7,6 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 
+@Slf4j
 @SpringBootApplication
 public class AppEstatica {
     public static void main(String[] args) {
@@ -24,7 +27,7 @@ public class AppEstatica {
             Path path = Paths.get(resourceUrl.toURI());
 
             importador.importar(Files.newInputStream(path));
-            System.out.println("🟢 Hechos Cargados");
+            log.debug("🟢 Hechos Cargados");
         };
     }
 */
