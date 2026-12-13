@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @AllArgsConstructor
 public class HomeController {
-    //TODO: PEDIRLE AL AGREGADOR TODOS LOS HECHOS QUE TIENE QUE MOSTRAR (NOMBRE Y COORDENADA)
     HechosService hechosService;
     ColeccionService coleccionesService;
     @GetMapping("/")

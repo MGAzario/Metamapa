@@ -32,7 +32,6 @@ public class Coleccion {
     @Column (name = "descripcion", nullable = false)
     private String descripcion;
 
-    //TODO: EXTRAER EL USUARIO DE LA SESION Y AGREGARSELO
     @Column(name = "usuario")
     private String creadoPor;
 

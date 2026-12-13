@@ -35,7 +35,6 @@ public class SolicitudEliminacion {
 
     @Column(name = "fecha_creacion")
     private LocalDate fechaDeCreacion;
-    // TODO: EXTRAER EL USUARIO DE LA SESION Y PONERSELO
     /*
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name="decidido_por_id")
     private Usuario decididoPor;

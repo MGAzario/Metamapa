@@ -4,7 +4,6 @@ import lombok.Data;
 import java.time.LocalDate;
 
 @Data
-//TODO RENOMBRAR A HechoOutputDTO
 public class HechosOutputDTO {
     private String titulo;
     private String descripcion;

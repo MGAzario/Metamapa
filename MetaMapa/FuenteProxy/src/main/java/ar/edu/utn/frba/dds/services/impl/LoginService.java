@@ -13,7 +13,6 @@ import java.util.Map;
 @Service
 public class LoginService{
 
-    // TODO: QUIZAS EL MAIL Y LA CONTRASENIA DEBERIAN ESTAR EN UN ARCHIVO DE PROPERTIES IGUAL QUE LA URL DE POSTMAN
     private final WebClient webClient;
     private String token;
     @Autowired

@@ -194,8 +194,6 @@ public class ColeccionesService implements IColeccionesService {
         AlgoConsenso tipoAlgoritmo;
 
         if ("curado".equalsIgnoreCase(r.getModoNavegacion())) {
-            // CLAVE: Usamos el algoritmo que el usuario configuró para esta colección
-            // Asumo que tu entidad Coleccion tiene un getter getAlgoritmo() que devuelve el Enum AlgoConsenso
             tipoAlgoritmo = coleccion.getAlgoritmoConsenso();
         } else {
             // Si es irrestricto, forzamos a que no use ninguno (pasan todos)

@@ -57,7 +57,6 @@ public class FrontController {
         List<Categoria> categorias = categoriaRepository.findAll();
         return categorias.stream().map(Categoria::getNombre).collect(Collectors.toList());
     }
-    // TODO: VER COMO DEVOLVER LAS UBICACIONES
     @GetMapping("/ubicaciones")
     public List<String> obtenerUbicaciones(){
         List<Categoria> ubicaciones = categoriaRepository.findAll();

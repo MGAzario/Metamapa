@@ -16,7 +16,6 @@ public class UsuarioService {
     @Autowired
     GestionUsuariosApiService gestionUsuariosApiService;
 
-    //TODO: EN AGREGADOR CREAR ENDPOINT /crearUsuario
     public UsuarioDTO crearUsuario(UsuarioDTO usuarioDTO) {
         validarDatosBasicos(usuarioDTO);
         validarDuplicidadDeUsuario(usuarioDTO);

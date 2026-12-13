@@ -325,9 +325,7 @@
     <th:block th:fragment="extraJs">
         <script th:inline="javascript">
             $(document).ready(function() {
-                // ... (Tu código existente para cargar data-algoritmo al abrir el modal) ...
 
-                // --- NUEVA LÓGICA DE ENVÍO DE FORMULARIO ---
                 $('#btnGuardarEdicion').on('click', function() {
                     console.log('Botón Guardar Edición presionado. Intentando enviar formulario...');
 

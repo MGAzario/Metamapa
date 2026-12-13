@@ -36,7 +36,6 @@ public class SolicitudEliminacionService implements ISolicitudEliminacionService
         }
         Hecho h = solicitud.getHecho();
         h.darDeBaja();
-        //TODO que las colecciones no tomen el hecho dado de baja
         solicitud.aceptada();
         solicitudesRepository.save(solicitud);
     }

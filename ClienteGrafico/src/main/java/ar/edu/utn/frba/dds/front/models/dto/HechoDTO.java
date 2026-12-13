@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Data
-public class HechoDTO { //TODO chequear que datos van y cuales no (como manejar el tema de multimedia tmb)
+public class HechoDTO {
     private Long id;
     private String titulo;
     private String descripcion;

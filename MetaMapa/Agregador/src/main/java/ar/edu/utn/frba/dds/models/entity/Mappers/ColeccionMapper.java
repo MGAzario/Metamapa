@@ -19,7 +19,6 @@ public class ColeccionMapper {
         coleccionDTO.setHandle(coleccion.getHandle());
         coleccionDTO.setTitulo(coleccion.getTitulo());
         coleccionDTO.setDescripcion(coleccion.getDescripcion());
-        // TODO EXTRAER DE LA SESION EL USUARIO QUE CREO LA COLECCION
         //coleccionDTO.setCreadoPor(coleccion.getCreadoPor().getUsuario());
         if (coleccion.getAlgoritmoConsenso()!=null){
             coleccionDTO.setAlgoritmoConsenso(coleccion.getAlgoritmoConsenso().name());
@@ -32,7 +31,6 @@ public class ColeccionMapper {
         coleccion.setTitulo(dto.getTitulo());
         coleccion.setDescripcion(dto.getDescripcion());
 
-        // TODO EXTRAER DE LA SESION EL USUARIO QUE CREO LA COLECCION
         /*Usuario creador = usuariosRepository.findById(dto.getUsuarioID())
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado: " + dto.getUsuarioID()));
         coleccion.setCreadoPor(creador);

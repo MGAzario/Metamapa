@@ -64,8 +64,7 @@ public class AdminService {
                 }
             });
 
-            // 2. Llamada al Backend USANDO EL TOKEN EXPLÍCITO
-            // Usamos el método nuevo que no busca en sesión
+            // 2. Llamada al backend con el token recibido
             String response = webApiCallerService.postCSVWithExplicitToken(
                     fuenteEstatica + "/estatica/importar",
                     body,
