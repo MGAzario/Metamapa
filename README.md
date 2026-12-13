@@ -1,80 +1,44 @@
-# java-base-project
+# MetaMapa
 
-Esta es una plantilla de proyecto diseñada para: 
+Plataforma para reunir, curar y visualizar "hechos" (desastres naturales, sanitarios, tecnológicos, etc.) que llegan desde distintas fuentes, organizarlos en colecciones y obtener estadísticas sobre ellos.
 
-* Java 17. :warning: Si bien el proyecto no lo limita explícitamente, el comando `mvn verify` no funcionará con versiones más antiguas de Java. 
-* JUnit 5. :warning: La versión 5 de JUnit es la más nueva del framework y presenta algunas diferencias respecto a la versión "clásica" (JUnit 4). Para mayores detalles, ver: 
-  *  [Apunte de herramientas](https://docs.google.com/document/d/1VYBey56M0UU6C0689hAClAvF9ILE6E7nKIuOqrRJnWQ/edit#heading=h.dnwhvummp994)
-  *  [Entrada de Blog (en inglés)](https://www.baeldung.com/junit-5-migration) 
-  *  [Entrada de Blog (en español)](https://www.paradigmadigital.com/dev/nos-espera-junit-5/)
-* Maven 3.8.1 o superior
+Trabajo práctico anual de **Diseño de Sistemas** (UTN FRBA, 2025).
 
-## Ejecutar tests
+## Arquitectura
 
+Sistema de microservicios en **Java 17 + Spring Boot 3**, cada uno con su propio `Dockerfile`, desplegado en contenedores sobre Railway con MySQL.
+
+| Servicio | Carpeta | Qué hace |
+|---|---|---|
+| Agregador | `MetaMapa/Agregador` | Consume las fuentes, normaliza los hechos, arma colecciones y aplica algoritmos de consenso (mayoría simple, mayoría absoluta, múltiples menciones). Expone API REST y GraphQL. |
+| Fuente estática | `MetaMapa/FuenteEstatica` | Importa hechos desde archivos CSV. |
+| Fuente dinámica | `MetaMapa/FuenteDinamica` | Hechos cargados por contribuyentes, con plazo de edición y moderación. |
+| Fuente proxy | `MetaMapa/FuenteProxy`, `MetaMapa/FuenteProxyRefactor` | Integra APIs externas (API de la cátedra y otras instancias de MetaMapa). |
+| Estadística | `MetaMapa/Estadistica` | Calcula estadísticas (provincia y categoría con más hechos, franja horaria, etc.) y las exporta a CSV. |
+| Login | `MetaMapa/Login` | Usuarios, roles y autenticación con JWT (access + refresh token). |
+| Cliente gráfico | `ClienteGrafico` | Front web con Thymeleaf y Spring Security: mapa de hechos, colecciones, carga de hechos y panel de administración. |
+
+**Tecnologías:** Spring Web / WebFlux, Spring Data JPA, Spring Security + JWT, GraphQL, Thymeleaf, MySQL, Maven, Docker.
+
+## Configuración
+
+Ningún secreto está en el repositorio: todo se toma de variables de entorno.
+
+| Variable | Uso |
+|---|---|
+| `JWT_SECRET`, `JWT_EXPIRATION` | Firma y duración de los tokens (compartido entre servicios). |
+| `MYSQL_PUBLIC_URL`, `MYSQLUSER`, `MYSQLPASSWORD` | Conexión JDBC a MySQL de cada servicio. |
+| `PORT` | Puerto HTTP (por defecto 8080). |
+| `AGREGADOR_URL`, `ESTATICA_URL`, `DINAMICA_URL`, `PROXY_URL`, `ESTADISTICAS_URL`, `AUTH_SERVICE_URL`, `USUARIO_SERVICE_URL` | URLs de los servicios que usa el cliente gráfico. |
+| `FUENTE_ESTATICA_URL`, `FUENTE_DINAMICA_URL`, `FUENTE_PROXY_URL` | URLs de las fuentes que consume el agregador. |
+| `API_CATEDRA_URL`, `API_CATEDRA_USER`, `API_CATEDRA_PASSWORD`, `API_METAMAPA_URL` | APIs externas de la fuente proxy. |
+
+## Ejecutar un servicio
+
+```bash
+cd MetaMapa/Agregador
+docker build -t metamapa-agregador .
+docker run -p 8080:8080 --env-file .env metamapa-agregador
 ```
-mvn test
-```
 
-## Validar el proyecto de forma exahustiva
-
-```
-mvn clean verify
-```
-
-Este comando hará lo siguiente:
-
- 1. Ejecutará los tests
- 2. Validará las convenciones de formato mediante checkstyle
- 3. Detectará la presencia de (ciertos) code smells
- 4. Validará la cobertura del proyecto
-
-## Entrega del proyecto
-
-Para entregar el proyecto, crear un tag llamado `entrega-final`. Es importante que antes de realizarlo se corra la validación
-explicada en el punto anterior. Se recomienda hacerlo de la siguiente forma:
-
-```
-mvn clean verify && git tag entrega-final && git push origin HEAD --tags
-```
-
-## Configuración del IDE (IntelliJ)
-
-### Usar el SDK de Java 17
-
-1. En **File/Project Structure...**, ir a **Project Settings | Project**
-2. En **Project SDK** seleccionar la versión 17 y en **Project language level** seleccionar `17 - Sealed types, always-strict floating-point semantics`
-
-![image](https://user-images.githubusercontent.com/39303639/228126065-221b9851-fb96-4f7f-a8e1-010732dc7ef6.png)
-
-### Usar fin de linea unix
-1. En **File/Settings...**, ir a **Editor | Code Style**.
-2. En la lista **Line separator**, seleccionar `Unix and OS X (\n)`.
-
-![image](https://user-images.githubusercontent.com/39303639/228126546-352289fa-8feb-4b39-99db-d8b860915fea.png)
-
-### Tabular con dos espacios
-
-1. En **File/Settings...**, ir a **Editor | Code Style | Java | Tabs and Indents**.
-2. Cambiar **Tab size**, **Indent** y **Continuation indent** a 2, 2 y 4 respectivamente:
-
-![image](https://user-images.githubusercontent.com/39303639/228127009-8c84ea72-969b-4e05-b311-45e3688a4164.png)
-
-### Ordenar los imports
-
-1. En **File/Settings...**, ir a **Editor | Code Style | Java | Imports**.
-2. Cambiar **Class count to use import with '*'** y **Names count to use static import with '*'** a un número muy alto (ej: 99).
-3. En **Import Layout**, dejarlo como se muestra a continuación:
-    - `import static all other imports`
-    - `<blank line>`
-    - `import all other imports`
-
-![image](https://user-images.githubusercontent.com/39303639/228126787-36f9ecff-27f2-4b99-bf11-a6bd89f67087.png)
-
-### Instalar y configurar Checkstyle
-
-1. Instalar el plugin https://plugins.jetbrains.com/plugin/1065-checkstyle-idea:
-2. En **File/Settings...**, ir a **Tools | Checkstyle**.
-3. Configurarlo activando los Checks de Google y la versión de Checkstyle `== 9.0.1`:
-
-![image](https://github.com/dds-utn/java-base-project/assets/11719816/b1edc122-4675-4f8d-bffc-9e3d3366fac6)
-
+O sin Docker: `mvn spring-boot:run` dentro de la carpeta del servicio.

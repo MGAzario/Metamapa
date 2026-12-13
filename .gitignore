@@ -1,0 +1,18 @@
+# Build
+target/
+*.jar
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secretos y config local
+.env
+*.env
+application-local.properties
+
+# SO
+.DS_Store
+Thumbs.db

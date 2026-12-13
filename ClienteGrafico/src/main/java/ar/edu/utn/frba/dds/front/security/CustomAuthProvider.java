@@ -47,8 +47,6 @@ public class CustomAuthProvider implements AuthenticationProvider {
             ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
             HttpServletRequest request = attributes.getRequest();
 
-            System.out.println("Access Token: " + authResponse.getAccessToken());
-            System.out.println("Refresh Token: " + authResponse.getRefreshToken());
             request.getSession().setAttribute("accessToken", authResponse.getAccessToken());
             request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
             request.getSession().setAttribute("username", username);

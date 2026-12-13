@@ -34,7 +34,6 @@ public class WebApiCallerService {
     public <T> T executeWithTokenRetry(ApiCall<T> apiCall) {
         String accessToken = getAccessTokenFromSession();
         String refreshToken = getRefreshTokenFromSession();
-        System.out.printf("accessToken: %s\nrefreshToken: %s\n", accessToken, refreshToken);
 
         if (accessToken == null) {
             throw new RuntimeException("No hay token de acceso disponible");
@@ -50,7 +49,6 @@ public class WebApiCallerService {
                     AuthResponseDTO newTokens = refreshToken(refreshToken);
 
                     // Segundo intento con el nuevo token
-                    System.out.println("Nuevo accessToken: " + newTokens.getAccessToken());
                     return apiCall.execute(newTokens.getAccessToken());
                 } catch (Exception refreshError) {
                     throw new RuntimeException("Error al refrescar token y reintentar: " + refreshError.getMessage(), refreshError);

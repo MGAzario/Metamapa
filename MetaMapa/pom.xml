@@ -23,12 +23,10 @@
 	</developers>
 	<modules>
 		<module>FuenteEstatica</module>
-		<module>Application</module>
 		<module>Agregador</module>
 		<module>FuenteDinamica</module>
 		<module>FuenteProxy</module>
         <module>Estadistica</module>
-        <module>Normalizador</module>
         <module>Login</module>
     </modules>
 	<scm>

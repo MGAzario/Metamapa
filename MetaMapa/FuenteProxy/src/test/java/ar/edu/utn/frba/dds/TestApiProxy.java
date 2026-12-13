@@ -17,7 +17,7 @@ public class TestApiProxy {
 
         ProxyService proxy = new ProxyService(builder, objectMapper);
 
-        proxy.login("ddsi@gmail.com", "REMOVED")
+        proxy.login(System.getenv("API_CATEDRA_USER"), System.getenv("API_CATEDRA_PASSWORD"))
                 .doOnError(error -> System.out.println("Error en login: " + error.getMessage()))
                 .then(proxy.getHechosCatedra()
                         .doOnError(error -> System.out.println("Error al obtener desastres: " + error.getMessage()))

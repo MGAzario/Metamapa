@@ -22,7 +22,6 @@ public class FuentesController {
 
     @GetMapping("/actualizar")
     public void actualizarFuentes(@RequestHeader("Authorization") String token) {
-        System.out.println("Token recibido en Agregador: " + token);
         agregadorService.sincronizarCatalogoDeFuentes();
         agregadorService.obtenerTodosLosHechos();
     }
